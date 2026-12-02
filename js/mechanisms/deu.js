@@ -48,9 +48,9 @@ const BAFFLE_R = 0.525, BAFFLE_CUT = 0.26;
 const cutTop = (k) => (BAFFLES.length - 1 - k) % 2 === 1;
 const RODS = [[0.17, 0.44], [0.17, -0.44], [-0.17, 0.44], [-0.17, -0.44]];
 const LOCK_TURNS = 4, LOCK_TRAVEL = 0.8;
-const R_LOCK_ID = 0.42, R_INNER = 0.42, R_OUTER = 0.63;   // inner push row < outer push row < thread
+const R_LOCK_ID = 0.42, R_INNER = 0.5, R_OUTER = 0.63;   // inner push row < outer push row < thread
 // per the closure drawing: threaded ring outboard (mouth to X_RC), channel cover inboard of it (X_RC to the compression rings)
-const X_RC = -1.62, R_RB = 0.53, RCV = 0.685;            // ring / cover interface, ring bore (cover hub inside it), cover radius in the threaded bore
+const X_RC = -1.62, R_RB = 0.45, RCV = 0.685;            // ring / cover interface, ring bore (cover hub inside it), cover radius in the threaded bore
 const X_IC = -1.23;                                       // inner compression ring outboard face (thick, narrow ring)
 // compression sleeve (flange + barrel) and split ring
 const X_SL0 = -0.96, X_SL1 = -0.91;                       // sleeve flange faces
@@ -680,8 +680,8 @@ export default {
     cap(diaphragm, [rectS(-1.16, -1.142, -(RSEAT - 0.006), RSEAT - 0.006), ...band(-1.1425, X_SEAT - 0.015, RCH + 0.012, RSEAT - 0.014)], PC.diaphragm, 1);
     root.add(diaphragm);
     const R_OC = 0.606;                          // outer compression ring bore, clear of the cover flange (0.598)
-    const innerComp = clipify(part(annulus(0.38, 0.465, X_IC, -1.16), PM.innerComp));
-    cap(innerComp, band(X_IC, -1.16, 0.38, 0.465), PC.innerComp, 0);
+    const innerComp = clipify(part(annulus(0.46, 0.54, X_IC, -1.16), PM.innerComp));
+    cap(innerComp, band(X_IC, -1.16, 0.46, 0.54), PC.innerComp, 0);
     root.add(innerComp);
     // outer compression ring: outer push bolts on its front face, its back face on the diaphragm tongue
     const outerComp = clipify(part(annulus(R_OC, RSEAT - 0.006, X_THREAD_IN, -1.16), PM.outerComp));
@@ -692,19 +692,19 @@ export default {
     const cover = new THREE.Group();
     const XT = X_THREAD_IN;
     cover.add(part(holed(RCV, 0, X_RC, XT, [...holesOn(12, R_INNER, 0.028, 0), ...holesOn(20, R_OUTER, 0.025, 0)]), PM.cover));
-    cover.add(part(holed(R_RB - 0.006, 0, X_MOUTH - 0.02, X_RC, holesOn(12, R_INNER, 0.022, 0)), PM.cover));   // hub through the ring bore, tapped for the inner push bolts
+    cover.add(part(cylX(R_RB - 0.006, X_MOUTH - 0.02, X_RC, 64), PM.cover));   // hub through the ring bore
     cover.add(part(holed(0.598, 0, XT, X_IC, holesOn(12, R_INNER, 0.028, 0)), PM.cover));
-    cover.add(part(annulus(0.47, 0.598, X_IC, -1.172), PM.cover));      // outer lip: the inner compression ring sits in a groove in the cover end
-    cover.add(part(cylX(0.375, X_IC, -1.16, 64), PM.cover));            // centre boss on the diaphragm
+    cover.add(part(annulus(0.55, 0.598, X_IC, -1.172), PM.cover));      // outer lip: the inner compression ring sits in a groove in the cover end
+    cover.add(part(cylX(0.45, X_IC, -1.16, 64), PM.cover));            // centre boss on the diaphragm
     clipify(cover);
     {
-      const top = [[X_MOUTH - 0.02, R_RB - 0.006], [X_RC, R_RB - 0.006], [X_RC, RCV], [XT, RCV], [XT, 0.598], [-1.172, 0.598], [-1.172, 0.47], [X_IC, 0.47], [X_IC, 0.375], [-1.16, 0.375]];
+      const top = [[X_MOUTH - 0.02, R_RB - 0.006], [X_RC, R_RB - 0.006], [X_RC, RCV], [XT, RCV], [XT, 0.598], [-1.172, 0.598], [-1.172, 0.55], [X_IC, 0.55], [X_IC, 0.45], [-1.16, 0.45]];
       cap(cover, [polyS([...mirror(top).reverse(), ...top])], PC.cover, 0);
     }
     root.add(cover);
-    // threaded ring: a large-bore ring round the cover hub, buttress thread outside; its inboard face bears on the cover plate and locks it. Tapped for the outer push bolts
+    // threaded ring: a large-bore ring round the cover hub, buttress thread outside; its inboard face bears on the cover plate and locks it. Tapped for both push-bolt rows
     const lock = new THREE.Group();
-    lock.add(part(holed(ROOT_L + 0.001, R_RB, X_MOUTH - 0.02, X_RC, holesOn(20, R_OUTER, 0.022, 0)), PM.lock, { edges: 20 }));
+    lock.add(part(holed(ROOT_L + 0.001, R_RB, X_MOUTH - 0.02, X_RC, [...holesOn(12, R_INNER, 0.022, 0), ...holesOn(20, R_OUTER, 0.022, 0)]), PM.lock, { edges: 20 }));
     lock.add(ringThread(CREST_L, ROOT_L, X_MOUTH - 0.012, X_RC - 0.008, PITCH_T));
     const mark = markLine(0.2, 0.47); mark.position.x = X_MOUTH - 0.025; mark.rotation.x = Math.PI / 12;
     lock.add(mark);
@@ -725,7 +725,7 @@ export default {
       lockCapMesh.visible = capsOn;
       lockCap.add(lockCapMesh);
     }
-    // outer push bolts thread into the ring, inner push bolts into the cover hub; each drives a push rod through the cover:
+    // both push-bolt rows thread into the ring; each drives a push rod through the cover:
     // inner rods onto the inner compression ring, outer rods onto the outer compression ring
     const ROD0 = X_RC - 0.09;
     const pushRods = clipify(rodRing(12, R_INNER, ROD0, X_IC, 0.024, PM.pushRod, 0));
@@ -950,7 +950,7 @@ export default {
         C_(4, 'Inner push rods', 302, on(pushRods, -1.42, R_INNER)),
         C_(5, 'Channel cover', 262, on(cover, -1.45, -0.15)),
         C_(6, 'Outer compression ring', 256, on(outerComp, -1.25, 0.63)),
-        C_(7, 'Inner compression ring', 251, on(innerComp, -1.195, -0.42)),
+        C_(7, 'Inner compression ring', 251, on(innerComp, -1.195, -0.5)),
         C_(8, 'Diaphragm', 245, on(diaphragm, -1.151, 0.15)),
         C_(9, 'Diaphragm gasket', 241, on(dGasket, X_SEAT - 0.008, 0.632)),
         C_(10, 'Diaphragm backing ring', 235, on(backing, -1.115, (BR0 + BR1) / 2)),
