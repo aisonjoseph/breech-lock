@@ -30,7 +30,7 @@
    Exploded closure: every closure part slides out along the axis in stacking order.
    Bolt counts and proportions are illustrative. Driver theta = build progress, 360 = one build.
    ========================================================================= */
-import { HUES, smooth } from '../kit.js';
+import { HUES, smooth } from '../kit.js?v=2612022332';
 
 // ---------- dimensions (scene units, x along the axis, front of the unit at -x) ----------
 const K = 0.8;               // whole unit drawn shorter along its axis (root.scale.x)
