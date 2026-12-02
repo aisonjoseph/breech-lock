@@ -288,6 +288,7 @@ export default {
       const m = new THREE.Mesh(geo, M.glass); m.renderOrder = 2;
       const gh = ghost(geo, threshold);
       parent.add(m, gh); glassBits.push(m, gh);
+      return m;
     }
     function nozzle(x, up, rIn, parent) {
       const sgn = up ? 1 : -1, len = 1.02 - rIn;
@@ -469,11 +470,10 @@ export default {
     // ================= shell with welded head, forged channel welded on =================
     const shell = new THREE.Group();
     root.add(shell);
-    glass(cylX(RSO, 0.3, 4.75, 64, true), shell);
-    glass(dish(RSO, 0.32, 4.75), shell, 60);
+    const shellGlass = [glass(cylX(RSO, 0.3, 4.75, 64, true), shell), glass(dish(RSO, 0.32, 4.75), shell, 60)];
     const SHELL_NOZ = rtjProfile(0.085, 0.11, RSO - 0.02, 0.93, 0.21, 0.07, 0.15);    // shell-side nozzle necks, 18 in RTJ WN flanges
-    shell.add(part(profGeo(SHELL_NOZ, 4.25, true), PM.shellNoz, { edges: 40 }));
-    shell.add(part(profGeo(SHELL_NOZ, 0.45, false), PM.shellNoz, { edges: 40 }));
+    const shellNozzles = [part(profGeo(SHELL_NOZ, 4.25, true), PM.shellNoz, { edges: 40 }), part(profGeo(SHELL_NOZ, 0.45, false), PM.shellNoz, { edges: 40 })];
+    shell.add(...shellNozzles);
     function saddleGeo(x) {
       const s = new THREE.Shape(), w = 0.5, yb = -1.08, yc = -Math.sqrt(RSO * RSO - w * w);
       s.moveTo(-w, yb); s.lineTo(w, yb); s.lineTo(w, yc);
@@ -488,8 +488,8 @@ export default {
     // the forged channel: everything in here is cut by the half section
     const chan = new THREE.Group();
     shell.add(chan);
-    glass(cylX(RBO, X_MOUTH, -0.04, 72, true), chan);                          // channel forging
-    glass(new THREE.CylinderGeometry(RBO, RSO, 0.34, 72, 1, true).rotateZ(Math.PI / 2).translate(0.13, 0, 0), chan);   // weld neck
+    const chanGlass = [glass(cylX(RBO, X_MOUTH, -0.04, 72, true), chan)];      // channel forging
+    chanGlass.push(glass(new THREE.CylinderGeometry(RBO, RSO, 0.34, 72, 1, true).rotateZ(Math.PI / 2).translate(0.13, 0, 0), chan));   // weld neck
     const weld = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle(72, RSO + 0.004, (y, z) => new THREE.Vector3(0.3, y, z))), lineMat);
     chan.add(weld); glassBits.push(weld);
     chan.add(part(annulus(RTH, RBO, X_MOUTH, X_MOUTH + 0.06), M.steel));        // mouth face
@@ -500,9 +500,11 @@ export default {
     const thread = helix(RTH, X_MOUTH + 0.06, X_THREAD_IN, 9);
     chan.add(thread); glassBits.push(thread);
     const TUBE_NOZ = rtjProfile(R_BORE, 0.13, RBO - 0.02, 1.0, 0.24, 0.08, 0.175);   // tube-side nozzle spools, 20 in RTJ WN flanges
-    for (const up of [false, true]) {          // tube-side inlet (bottom) and outlet (top), hollow so the cut shows the bore
-      chan.add(part(profGeo(TUBE_NOZ, X_NOZ, up), PM.tubeNoz, { edges: 40 }));
-    }
+    const tubeNozzles = [false, true].map((up) => {   // tube-side inlet (bottom) and outlet (top), hollow so the cut shows the bore
+      const g = part(profGeo(TUBE_NOZ, X_NOZ, up), PM.tubeNoz, { edges: 40 });
+      chan.add(g);
+      return g;
+    });
     clipify(chan);
     {   // channel forging section (two pieces, split by the nozzle bores), thread teeth on the bore
       const w = R_BORE / K, xa = X_NOZ - w, xb = X_NOZ + w;
@@ -531,6 +533,7 @@ export default {
     const X_PS1 = TS0 - 0.004, PPT = 0.015;
     sleeve.add(part(new THREE.BoxGeometry(X_SL1 - X_SL0, 2 * PPT, 2 * R_FL_IN).translate((X_SL0 + X_SL1) / 2, 0, 0), PM.sleeve));
     sleeve.add(part(new THREE.BoxGeometry(X_PS1 - X_SL1, 2 * PPT, 2 * (R_SL_IN - 0.002)).translate((X_SL1 + X_PS1) / 2, 0, 0), PM.sleeve));
+    const sleeveParts = sleeve.children.slice();     // [flange, barrel x4, pass plate x2]
     clipify(sleeve);
     cap(sleeve, [rectS(X_SL0, X_PS1, -PPT, PPT)], PC.sleeve, 0, Z.gasket);
     {
@@ -832,11 +835,19 @@ export default {
       if (state.phi[0] < a + 4 || !SETS[m].includes(n)) return hide(v);
       return (m === 'p' && alt ? alt : f)(v);
     } });
+    // what each balloon points at, for the hover highlight and the click-to-inspect view
+    const PARTS = {
+      1: [lock], 2: [outerBolts], 3: [innerBolts], 4: [pushRods], 5: [cover], 6: [outerComp], 7: [innerComp], 8: [diaphragm],
+      9: [dGasket], 10: [backing], 11: [pbox], 12: [pGasket], 13: sleeveParts.slice(5), 14: tubeNozzles, 15: segs, 16: [srBolts],
+      17: sleeveParts.slice(0, 1), 18: sleeveParts.slice(1, 5), 19: [tsGasket], 20: [ts], 21: chanGlass, 22: shellGlass,
+      23: shellNozzles, 24: uGroups, 25: baffles,
+    };
+    const withParts = (list) => list.map((c) => ({ ...c, parts: PARTS[c.n] }));
     return {
       root,
       pose,
       setLayer(key, isOn) { if (key === 'shell') glassBits.forEach((o) => { o.visible = isOn; }); },
-      callouts: [
+      callouts: withParts([
         C_(1, 'Threaded ring', 262, on(lockCap, X_MOUTH + 0.12, 0.6), on(lock, X_MOUTH - 0.02, 0.55, 0.4)),
         C_(2, 'Outer push rods & bolts', 322, on(outerBolts, HEAD0 + 0.02, R_OUTER), on(outerBolts, HEAD0, -R_OUTER * 0.81, R_OUTER * 0.59)),
         C_(3, 'Inner push bolts', 308, on(innerBolts, HEAD0 + 0.02, -R_INNER), on(innerBolts, HEAD0, R_INNER * 0.5, R_INNER * 0.866)),
@@ -862,7 +873,7 @@ export default {
         C_(23, 'Shell-side nozzle neck, RTJ flange', 110, on(shell, 4.25, 0.98, 0.12)),
         C_(24, 'U-tubes', 64, on(uGroups[0], XB + 0.08, 0.04, 0.05)),
         C_(25, 'Baffles', 24, on(baffles[0], 0, -0.32, 0.38)),
-      ],
+      ]),
       readouts: [
         { label: 'Step', value: ({ phi }) => `${stepOf(phi) + 1} of ${S.length}` },
         { label: 'Now', value: ({ phi }) => S[stepOf(phi)].n },

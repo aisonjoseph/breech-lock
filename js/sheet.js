@@ -5,6 +5,7 @@
    A mechanism only supplies geometry + kinematics + words (see mechanisms/).
    ========================================================================= */
 import { makeKit, THREE, D2R, mod, clamp01, INK_HEX, PAPER_HEX } from './kit.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -108,6 +109,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   $('prevBtn').addEventListener('click', () => stepPhase(-1));
   addEventListener('keydown', (e) => {
     if (e.target.closest('input, button, [tabindex]')) return;
+    if (insp && insp.open) return;
     if (e.code === 'Space') { e.preventDefault(); setPlaying(!state.playing); }
     if (e.key === 'ArrowRight') stepPhase(1);
     if (e.key === 'ArrowLeft') stepPhase(-1);
@@ -430,6 +432,141 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     c.dot.setAttribute('fill', INK_HEX);
     leaderSvg.appendChild(c.dot);
   });
+
+  /* ---------------- label hover highlight + click to inspect ---------------- */
+  // A callout may name the objects it points at (c.parts). Hover lights them up in the model;
+  // a click opens them alone, large, turning slowly, in an overlay you can orbit and zoom.
+  const HOT = new THREE.Color('#ff7a00');
+  const origMat = new WeakMap();
+  const hotMats = new Map();
+  const meshesOf = (c) => {
+    const out = [];
+    (c.parts || []).forEach((p) => p && p.traverse((o) => { if (o.isMesh && !o.userData.cap && !o.material.isShaderMaterial) out.push(o); }));
+    return out;
+  };
+  function hotMat(m) {
+    let hm = hotMats.get(m);
+    if (!hm) {
+      hm = m.clone();
+      if (hm.emissive) { hm.emissive.copy(HOT); hm.emissiveIntensity = 0.5; }
+      if (hm.color) hm.color.lerp(HOT, 0.7);
+      if (hm.transparent) hm.opacity = Math.max(hm.opacity, 0.5);
+      hotMats.set(m, hm);
+    }
+    return hm;
+  }
+  let hotC = null;
+  function setHot(c) {
+    if (hotC === c) return;
+    if (hotC) {
+      meshesOf(hotC).forEach((o) => { if (origMat.has(o)) { o.material = origMat.get(o); origMat.delete(o); } });
+      hotC.el.classList.remove('hot'); hotC.line.classList.remove('hot');
+    }
+    hotC = c;
+    if (c) {
+      meshesOf(c).forEach((o) => { if (!origMat.has(o)) origMat.set(o, o.material); o.material = hotMat(origMat.get(o)); });
+      c.el.classList.add('hot'); c.line.classList.add('hot');
+    }
+  }
+
+  let insp = null;
+  function buildInspect() {
+    const el = h(`<div class="insp" role="dialog" aria-modal="true" hidden>
+      <div class="insp-card">
+        <div class="insp-head"><span class="bn"></span><span class="insp-name"></span><button class="insp-x" type="button" aria-label="Close">&times;</button></div>
+        <canvas class="insp-gl"></canvas>
+        <div class="insp-foot">Drag to turn it, scroll or pinch to zoom. Esc or &times; to close.</div>
+      </div></div>`);
+    document.body.appendChild(el);
+    const cvs = el.querySelector('.insp-gl');
+    const r = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setClearColor(0x000000, 0);
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    const sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x8a96aa, 1.5));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    sc.add(sun);
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 200);
+    cam.add(sun); sun.position.set(2, 4, 3); sc.add(cam);
+    const oc = new OrbitControls(cam, cvs);
+    oc.enableDamping = true; oc.dampingFactor = 0.08; oc.enablePan = false;
+    oc.autoRotate = true; oc.autoRotateSpeed = 2.2;
+    const group = new THREE.Group();
+    sc.add(group);
+    const solidGlass = new THREE.MeshToonMaterial({ color: '#b8cde6', gradientMap: kit.M.steel.gradientMap, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const close = () => { el.hidden = true; insp.open = false; document.body.classList.remove('insp-on'); };
+    el.querySelector('.insp-x').addEventListener('click', close);
+    el.addEventListener('pointerdown', (e) => { if (e.target === el) close(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && insp.open) close(); }, true);
+    oc.addEventListener('start', () => { oc.autoRotate = false; clearTimeout(insp.t); });
+    oc.addEventListener('end', () => { clearTimeout(insp.t); insp.t = setTimeout(() => { oc.autoRotate = true; }, 2500); });
+    return { el, cvs, r, sc, cam, oc, group, solidGlass, open: false, t: 0, close };
+  }
+  function openInspect(c) {
+    if (!c.parts || !c.parts.length) return;
+    insp = insp || buildInspect();
+    const { el, group, cam, oc, solidGlass } = insp;
+    group.clear();
+    group.position.set(0, 0, 0);
+    scene.updateMatrixWorld(true);
+    c.parts.forEach((p) => p && p.traverse((o) => {
+      if (o.userData.cap || !(o.isMesh || o.isLineSegments)) return;
+      let m = origMat.get(o) || o.material;
+      if (o.isLineSegments && m.isLineDashedMaterial) return;          // hidden-line ghost edges
+      if (o.isMesh && m.transparent && m.depthWrite === false && !m.isMeshToonMaterial) return;   // ghost fill
+      let k;
+      if (o.isMesh && m.transparent && m.isMeshToonMaterial) {         // glass housing: show it solid, with its own edges
+        k = new THREE.Mesh(o.geometry, solidGlass);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), kit.lineMat);
+        e.matrixAutoUpdate = false; e.matrix.copy(o.matrixWorld); group.add(e);
+      } else {
+        k = o.isMesh ? new THREE.Mesh(o.geometry, m) : new THREE.LineSegments(o.geometry, m);
+      }
+      k.matrixAutoUpdate = false; k.matrix.copy(o.matrixWorld);
+      group.add(k);
+    }));
+    group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(group);
+    const ctr = box.getCenter(new THREE.Vector3());
+    group.position.copy(ctr).negate();
+    const rad = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 0.02);
+    el.querySelector('.bn').textContent = c.n;
+    el.querySelector('.insp-name').textContent = c.name;
+    el.hidden = false; insp.open = true;
+    document.body.classList.add('insp-on');
+    sizeInspect();
+    const dist = rad / Math.sin((cam.fov * D2R) / 2) * (cam.aspect < 1 ? 0.85 / cam.aspect : 0.78);
+    const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+    cam.position.copy(dir.multiplyScalar(dist));
+    cam.near = dist / 100; cam.far = dist * 10; cam.updateProjectionMatrix();
+    oc.target.set(0, 0, 0); oc.minDistance = dist * 0.3; oc.maxDistance = dist * 3;
+    oc.autoRotate = true; oc.update();
+    setHot(null);
+  }
+  function sizeInspect() {
+    const { cvs, r, cam } = insp;
+    const w = cvs.clientWidth, hh = cvs.clientHeight;
+    if (!w || !hh) return;
+    r.setSize(w, hh, false);
+    cam.aspect = w / hh; cam.updateProjectionMatrix();
+  }
+  function renderInspect() {
+    if (!insp || !insp.open) return;
+    if (insp.cvs.width !== Math.round(insp.cvs.clientWidth * insp.r.getPixelRatio())) sizeInspect();
+    insp.oc.update();
+    insp.r.render(insp.sc, insp.cam);
+  }
+  CALLOUTS.forEach((c) => {
+    if (!c.parts) return;
+    c.el.classList.add('pick');
+    c.el.setAttribute('role', 'button');
+    c.el.title = 'Click to look at it on its own';
+    c.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHot(c); });
+    c.el.addEventListener('pointerleave', () => { if (hotC === c) setHot(null); });
+    c.el.addEventListener('click', (e) => { e.stopPropagation(); openInspect(c); });
+  });
+  window.__inspect = { open: (n) => openInspect(CALLOUTS.find((c) => c.n === n)), hot: (n) => setHot(CALLOUTS.find((c) => c.n === n) || null), close: () => insp && insp.close(), get: () => insp };
   const cv3 = new THREE.Vector3();
   const BOX = [];
   const [bmin, bmax] = V.box;
@@ -479,12 +616,12 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
         const elbow = left ? colX + 8 : colX - 8;
         c.line.setAttribute('points', `${c.ax.toFixed(1)},${c.ay.toFixed(1)} ${elbow.toFixed(1)},${c.ly.toFixed(1)} ${colX.toFixed(1)},${c.ly.toFixed(1)}`);
         c.dot.setAttribute('cx', c.ax.toFixed(1)); c.dot.setAttribute('cy', c.ay.toFixed(1));
-        c.el.style.opacity = 1; c.line.style.opacity = 1; c.dot.style.opacity = 1;
+        c.el.style.opacity = 1; c.line.style.opacity = 1; c.dot.style.opacity = 1; c.el.classList.add('live');
       });
     }
     // hide only the ones not placed this frame (zeroing all first restarted the fade every frame)
     const placed = new Set([...sides.L, ...sides.R]);
-    CALLOUTS.forEach((c) => { if (!placed.has(c)) { c.el.style.opacity = 0; c.line.style.opacity = 0; c.dot.style.opacity = 0; } });
+    CALLOUTS.forEach((c) => { if (!placed.has(c)) { c.el.style.opacity = 0; c.line.style.opacity = 0; c.dot.style.opacity = 0; c.el.classList.remove('live'); if (hotC === c) setHot(null); } });
   }
 
   /* ---------------- instance tags ---------------- */
@@ -618,6 +755,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     lastFit = fitDist;
     controls.update();
     renderer.render(scene, camera);
+    renderInspect();
 
     placeCallouts(vw, vh);
     placeTags(vw, vh);
