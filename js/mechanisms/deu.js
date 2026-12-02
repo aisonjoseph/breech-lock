@@ -30,7 +30,7 @@
    Exploded closure: every closure part slides out along the axis in stacking order.
    Bolt counts and proportions are illustrative. Driver theta = build progress, 360 = one build.
    ========================================================================= */
-import { HUES, smooth } from '../kit.js?v=2612022348';
+import { HUES, smooth } from '../kit.js?v=2612022353';
 
 // ---------- dimensions (scene units, x along the axis, front of the unit at -x) ----------
 const K = 0.8;               // whole unit drawn shorter along its axis (root.scale.x)
@@ -39,7 +39,7 @@ const RCH = 0.6;             // channel chamber bore; tubesheet shoulder steps d
 const RSEAT = 0.66;          // bore ahead of the diaphragm gasket shoulder (at X_SEAT)
 const RTH = 0.72;            // threaded bore (thread root in the channel)
 const RBO = 0.92;            // channel forging outside
-const X_MOUTH = -1.9, X_THREAD_IN = -1.34, X_SEAT = -1.12;
+const X_MOUTH = -1.9, X_THREAD_IN = -1.236, X_SEAT = -1.12;   // thread runs down to the compression rings (no step on the ring)
 const BX = -6.65;            // where the bundle is built, in front of the channel mouth
 const TS0 = -0.14, TS1 = -0.012;         // tubesheet faces (bundle frame); joint gasket from TS1 to 0
 const XB = 4.2;              // straight legs end, U-bends start
@@ -532,7 +532,7 @@ export default {
     chan.add(part(annulus(RCH, RSEAT, X_SEAT, X_SEAT + 0.05), M.dark));          // diaphragm gasket shoulder (groove)
     chan.add(part(annulus(RSEAT, RTH, X_THREAD_IN, X_THREAD_IN + 0.04), M.dark, { edges: 60 }));   // end of the thread
     for (const x of [GR0, GR1]) chan.add(part(annulus(RCH, R_GROOVE, x - 0.003, x + 0.003), M.dark, { edges: 60 }));   // split-ring groove walls
-    const thread = helix(RTH, X_MOUTH + 0.06, X_THREAD_IN, 9);
+    const thread = helix(RTH, X_MOUTH + 0.06, X_THREAD_IN, Math.round((X_THREAD_IN - X_MOUTH - 0.06) / PITCH_T));
     chan.add(thread); glassBits.push(thread);
     const TUBE_NOZ = rtjProfile(R_BORE, 0.13, RBO - 0.02, 1.0, 0.24, 0.08, 0.175);   // tube-side nozzle spools, 20 in RTJ WN flanges
     const tubeNozzles = [false, true].map((up) => {   // tube-side inlet (bottom) and outlet (top), hollow so the cut shows the bore
@@ -708,7 +708,6 @@ export default {
     const ringHoles = [...holesOn(12, R_INNER, 0.027, 0), ...holesOn(20, R_OUTER, 0.025, 0)];
     lock.add(part(holed(ROOT_L + 0.001, RB0, X_MOUTH - 0.02, X_RC2, ringHoles), PM.lock, { edges: 20 }));
     lock.add(part(holed(ROOT_L + 0.001, RB1, X_RC2, XT, ringHoles), PM.lock, { edges: 20 }));
-    lock.add(part(holed(RSEAT - 0.006, RB1, XT, X_IC - 0.006, ringHoles), PM.lock, { edges: 20 }));   // nose past the end of the thread, down to both compression rings
     lock.add(ringThread(CREST_L, ROOT_L, X_MOUTH - 0.012, XT - 0.008, PITCH_T));
     const mark = markLine(0.2, 0.47); mark.position.x = X_MOUTH - 0.025; mark.rotation.x = Math.PI / 12;
     lock.add(mark);
@@ -724,7 +723,7 @@ export default {
       lockCapKey = key;
       if (lockCapMesh) { lockCap.remove(lockCapMesh); lockCapMesh.children.forEach((c) => c.geometry.dispose()); caps.splice(caps.indexOf(lockCapMesh), 1); }
       const x0 = X_MOUTH - 0.02, x1 = XT;
-      const top = [[x0, RB0], [X_RC2, RB0], [X_RC2, RB1], [X_IC - 0.006, RB1], [X_IC - 0.006, RSEAT - 0.006], [x1, RSEAT - 0.006], ...ringTeeth(x0, x1, origin - dx)];
+      const top = [[x0, RB0], [X_RC2, RB0], [X_RC2, RB1], [x1, RB1], ...ringTeeth(x0, x1, origin - dx)];
       lockCapMesh = capGroup([polyS(top), polyS(mirror(top))], PC.lock, 1, Z.part);
       lockCapMesh.visible = capsOn;
       lockCap.add(lockCapMesh);
