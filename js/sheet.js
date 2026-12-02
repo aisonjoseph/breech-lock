@@ -4,7 +4,7 @@
    the layout (sheet or figure), controls, gauge, charts, callouts and tags.
    A mechanism only supplies geometry + kinematics + words (see mechanisms/).
    ========================================================================= */
-import { makeKit, THREE, D2R, mod, clamp01, INK_HEX, PAPER_HEX } from './kit.js?v=2612022332';
+import { makeKit, THREE, D2R, mod, clamp01, INK_HEX, PAPER_HEX } from './kit.js?v=2612022341';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (id) => document.getElementById(id);
