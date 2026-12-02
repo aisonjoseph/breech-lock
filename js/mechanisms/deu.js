@@ -48,7 +48,9 @@ const BAFFLE_R = 0.525, BAFFLE_CUT = 0.26;
 const cutTop = (k) => (BAFFLES.length - 1 - k) % 2 === 1;
 const RODS = [[0.17, 0.44], [0.17, -0.44], [-0.17, 0.44], [-0.17, -0.44]];
 const LOCK_TURNS = 4, LOCK_TRAVEL = 0.8;
-const R_LOCK_ID = 0.42, R_INNER = 0.47, R_OUTER = 0.63;   // lock ring bore < inner row < outer row < thread
+const R_LOCK_ID = 0.42, R_INNER = 0.47, R_OUTER = 0.63;   // inner push row < outer push row < thread
+// per the closure drawing: threaded ring outboard (mouth to X_RC), channel cover inboard of it (X_RC to the compression rings)
+const X_RC = -1.62, R_RB = 0.1, RCV = 0.685;             // ring / cover interface, ring centre bore, cover radius in the threaded bore
 // compression sleeve (flange + barrel) and split ring
 const X_SL0 = -0.96, X_SL1 = -0.91;                       // sleeve flange faces
 const R_SL_IN = 0.53, R_SL_OUT = 0.585, R_FL_IN = 0.505;  // barrel bore / outside, flange bore
@@ -190,6 +192,7 @@ export default {
       tubesheet: '#93d3a6', baffle: '#f4e3a1', tieRod: '#8b95a6', sleeve: '#86b6ea', splitRing: '#b99de2', srBolt: '#e58383',
       pbox: '#63c8c8', pcBolt: '#d58fd3', backing: '#f1a96b', diaphragm: '#f2a3be', innerComp: '#a9d774', outerComp: '#e8d56c',
       cover: '#94a3e2', lock: '#cfa57d', pushRod: '#7fc6d8', innerBolt: '#6f7c94', outerBolt: '#525d72', tubeNoz: '#b6c6dc', shellNoz: '#c9cfd8',
+      outerRod: '#4fa3c7', cbox: '#f0c27a', cbBolt: '#6f7c94',
     };
     const PM = Object.fromEntries(Object.entries(PC).map(([k, v]) => [k, toon(v)]));
 
@@ -215,6 +218,17 @@ export default {
       for (let k = 1; k <= N; k++) s.lineTo(...P(rOut, a0 + (a1 - a0) * k / N));
       for (let k = N; k >= 0; k--) s.lineTo(...P(rIn, a0 + (a1 - a0) * k / N));
       s.closePath();
+      return extrudeX(s, x0, x1, 24);
+    }
+    function sectorHoled(rIn, rOut, x0, x1, a0, a1, holes) {   // annular sector with round holes [[a, r, rh], ...]
+      const s = new THREE.Shape();
+      const P = (r, a) => [-r * Math.sin(a), r * Math.cos(a)];
+      const N = 24;
+      s.moveTo(...P(rOut, a0));
+      for (let k = 1; k <= N; k++) s.lineTo(...P(rOut, a0 + (a1 - a0) * k / N));
+      for (let k = N; k >= 0; k--) s.lineTo(...P(rIn, a0 + (a1 - a0) * k / N));
+      s.closePath();
+      for (const [a, r, rh] of holes) { const h = new THREE.Path(); h.absarc(...P(r, a), rh, 0, Math.PI * 2, true); s.holes.push(h); }
       return extrudeX(s, x0, x1, 24);
     }
     function holed(rOut, rIn, x0, x1, holes) {        // disc or ring with a pattern of holes
@@ -266,6 +280,26 @@ export default {
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
       return at(g, (x0 + x1) / 2);
+    }
+    // the threaded ring's outside: a real helical thread band (no end discs), plus ink along its crest
+    function ringThread(rc, rr, x0, x1, p, N = 120) {
+      const len = x1 - x0, rows = Math.ceil(len / (p / 2)) + 6, pos = [], idx = [], ink = [];
+      const xr = (k, t) => -len / 2 - 1.5 * p + k * p / 2 + p * t;
+      for (let k = 0; k < rows; k++) for (let j = 0; j <= N; j++) {
+        const t = j / N, x = Math.min(len / 2, Math.max(-len / 2, xr(k, t))), r = k % 2 ? rc : rr;
+        pos.push(x + (x0 + x1) / 2, r * Math.cos(2 * Math.PI * t), r * Math.sin(2 * Math.PI * t));
+      }
+      for (let k = 0; k < rows - 1; k++) for (let j = 0; j < N; j++) { const a = k * (N + 1) + j, c = a + N + 1; idx.push(a, a + 1, c + 1, a, c + 1, c); }
+      for (let k = 1; k < rows; k += 2) for (let j = 0; j < N; j++) {
+        const xa = xr(k, j / N), xb = xr(k, (j + 1) / N);
+        if (xa < -len / 2 + 0.004 || xb > len / 2 - 0.004) continue;
+        for (const [x, t] of [[xa, j / N], [xb, (j + 1) / N]]) ink.push(x + (x0 + x1) / 2, (rc + 0.0008) * Math.cos(2 * Math.PI * t), (rc + 0.0008) * Math.sin(2 * Math.PI * t));
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const grp = new THREE.Group();
+      grp.add(new THREE.Mesh(g, PM.lock));
+      grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(ink, 3)), lineMat));
+      return grp;
     }
     // hex-head bolts: head from h0 to h1, threaded shank to the tip, ink along each thread crest
     const threadInk = new THREE.LineBasicMaterial({ color: lineMat.color, transparent: true, opacity: 0.55 });
@@ -540,20 +574,70 @@ export default {
       const L = [[X_SL0, R_FL_IN], [X_SL1, R_FL_IN], [X_SL1, R_SL_IN], [X_NOZ - wW, R_SL_IN], [X_NOZ - wW, R_SL_OUT], [X_SL0, R_SL_OUT]];
       cap(sleeve, [polyS(L), polyS(mirror(L)), ...band(X_NOZ + wW, TS0, R_SL_IN, R_SL_OUT)], PC.sleeve, 0);
     }
+    // internal channel box at each tube-side nozzle (per the closure drawing): a curved saddle plate inside the barrel
+    // round the sleeve window, a collar up through the window to the nozzle bore, bolted through the barrel,
+    // on a sleeve gasket. It travels in with the sleeve.
+    const cbox = new THREE.Group(), sGasket = new THREE.Group(), cbBolts = new THREE.Group();
+    {
+      const rS0 = R_SL_IN - 0.035, rS1 = R_SL_IN - 0.006, A = aW + 0.13, xa = X_NOZ - wW, xb = X_NOZ + wW, F = 0.08;
+      const rC0 = R_BORE - 0.014, rC1 = R_BORE - 0.002, yC1 = R_SL_OUT + 0.008;
+      const BA = [-0.2, 0, 0.2], BX2 = [xa - F / 2, xb + F / 2], rb = 0.009, rh = 0.016, hh = 0.016;
+      for (const c of [0, Math.PI]) {
+        const pieces = (r0, r1) => [sector(r0, r1, xa - F, xa, c - A, c + A), sector(r0, r1, xb, xb + F, c - A, c + A),
+          sector(r0, r1, xa, xb, c + aW, c + A), sector(r0, r1, xa, xb, c - A, c - aW)];
+        pieces(rS0, rS1).forEach((g) => cbox.add(part(g, PM.cbox)));
+        pieces(rS1, R_SL_IN).forEach((g) => sGasket.add(part(g, gasketM, { edges: false })));
+        cbox.add(part(pipeGeo(X_NOZ, c === 0, rC0, rC1, rS0, yC1), PM.cbox, { edges: 40 }));
+        const bolts = [];
+        for (const x of BX2) for (const b of BA) {
+          const a = c + b;
+          bolts.push(new THREE.CylinderGeometry(rh, rh, hh, 6).translate(0, rS0 - hh / 2, 0).rotateX(a).translate(x, 0, 0));
+          bolts.push(new THREE.CylinderGeometry(rb, rb, R_SL_OUT - 0.006 - rS0, 10).translate(0, (rS0 + R_SL_OUT - 0.006) / 2, 0).rotateX(a).translate(x, 0, 0));
+        }
+        cbBolts.add(part(merge(bolts), PM.cbBolt, { edges: 40 }));
+      }
+      clipify(cbox); clipify(sGasket); clipify(cbBolts);
+      const both = (shapes) => [...shapes, ...shapes.map((sh) => polyS(sh.getPoints().map((v) => [v.x, -v.y])))];
+      cap(cbox, both([rectS(xa - F, xa, rS0, rS1), rectS(xb, xb + F, rS0, rS1),
+        rectS(X_NOZ - rC1 / K, X_NOZ - rC0 / K, rS0, yC1), rectS(X_NOZ + rC0 / K, X_NOZ + rC1 / K, rS0, yC1)]), PC.cbox, 1);
+      cap(sGasket, both([rectS(xa - F, xa, rS1, R_SL_IN), rectS(xb, xb + F, rS1, R_SL_IN)]), GASK, -1, Z.gasket);
+      cap(cbBolts, both(BX2.flatMap((x) => [rectS(x - rh * 0.87, x + rh * 0.87, rS0 - hh, rS0), rectS(x - rb, x + rb, rS0, R_SL_OUT - 0.006)])), PC.cbBolt, 0, Z.bolt);
+      sleeve.add(cbox, sGasket, cbBolts);
+    }
     root.add(sleeve);
     // split ring: four segments in the groove ahead of the sleeve flange, gaps at 45 / 135 / 225 / 315 deg
+    // each segment carries three tapped holes for the split-ring bolts (12 bolts at 30 deg, none at the gaps)
+    const SRX0 = GR0 + 0.004, SRX1 = GR1 - 0.003, SRH = 0.0118, SR_P = 0.008;
+    const srHoleInk = new THREE.LineBasicMaterial({ color: lineMat.color, transparent: true, opacity: 0.7 });
+    // section of a segment with the tapped hole on the cut: two bands, thread teeth on the hole walls
+    function srCapShapes(sg) {
+      const yl = R_SB - SRH, yh = R_SB + SRH, saw = (y, d) => {
+        const pts = []; let up = false;
+        for (let x = SRX1; x > SRX0 + 1e-6; x -= SR_P / 2) { pts.push([x, y + (up ? d : 0)]); up = !up; }
+        pts.push([SRX0, y]); return pts;
+      };
+      const lo = [[SRX0, SR_IN], [SRX1, SR_IN], ...saw(yl, 0.003)];
+      const hi = [[SRX0, R_GROOVE - 0.004], [SRX0, yh], ...saw(yh, -0.003).reverse(), [SRX1, R_GROOVE - 0.004]];
+      return [lo, hi].map((pts) => polyS(pts.map(([x, y]) => [x, sg * y])));
+    }
     const segs = [0, 1, 2, 3].map((k) => {
       const a = k * Math.PI / 2, g = new THREE.Group();
-      g.add(part(sector(SR_IN, R_GROOVE - 0.004, GR0 + 0.004, GR1 - 0.003, a - Math.PI / 4 + 0.03, a + Math.PI / 4 - 0.03), PM.splitRing));
+      const hs = [-1, 0, 1].map((q) => a + q * Math.PI / 6);
+      g.add(part(sectorHoled(SR_IN, R_GROOVE - 0.004, SRX0, SRX1, a - Math.PI / 4 + 0.03, a + Math.PI / 4 - 0.03, hs.map((b) => [b, R_SB, SRH])), PM.splitRing));
+      hs.forEach((b) => {                       // thread crest inside each tapped hole
+        const hx = helix(SRH - 0.0012, SRX0 + 0.003, SRX1 - 0.003, Math.round((SRX1 - SRX0) / SR_P));
+        hx.material = srHoleInk; hx.position.set(0, R_SB * Math.cos(b), R_SB * Math.sin(b));
+        g.add(hx);
+      });
       clipify(g);
-      if (k === 0) cap(g, [rectS(GR0 + 0.004, GR1 - 0.003, SR_IN, R_GROOVE - 0.004)], PC.splitRing, 1);
-      if (k === 2) cap(g, [rectS(GR0 + 0.004, GR1 - 0.003, -(R_GROOVE - 0.004), -SR_IN)], PC.splitRing, 1);
+      if (k === 0) cap(g, srCapShapes(1), PC.splitRing, 1);
+      if (k === 2) cap(g, srCapShapes(-1), PC.splitRing, 1);
       g.userData.dir = [Math.cos(a), Math.sin(a)];          // radial (y, z)
       root.add(g);
       return g;
     });
     // split-ring bolts: through the split ring onto the sleeve flange (seat the tubesheet gasket)
-    const srBolts = clipify(boltRing(16, R_SB, GR0 - 0.04, GR0, X_SL0, 0.011, 0.02, PM.srBolt, 0));
+    const srBolts = clipify(boltRing(12, R_SB, GR0 - 0.04, GR0, X_SL0, 0.011, 0.02, PM.srBolt, 0));
     cap(srBolts, boltCaps(R_SB, GR0 - 0.04, GR0, X_SL0, 0.011, 0.02), PC.srBolt, 0, Z.bolt);
     root.add(srBolts);
     // partition box cover: a D-shaped plate over the lower (inlet) half, its straight edge on the pass partition plate,
@@ -602,20 +686,23 @@ export default {
     const outerComp = clipify(part(annulus(R_OC, RSEAT - 0.006, X_THREAD_IN, -1.16), PM.outerComp));
     cap(outerComp, band(X_THREAD_IN, -1.16, R_OC, RSEAT - 0.006), PC.outerComp, 1);
     root.add(outerComp);
-    // channel cover: body inside the lock ring, larger portion inboard with push-rod holes, boss on the diaphragm
+    // channel cover (per the closure drawing): a full plate inboard of the threaded ring, both push-rod rows pass through it;
+    // its smaller inboard step sits inside the outer compression ring, boss on the diaphragm
     const cover = new THREE.Group();
-    cover.add(part(cylX(R_LOCK_ID - 0.006, X_MOUTH - 0.02, X_THREAD_IN, 64), PM.cover));
-    cover.add(part(holed(0.598, 0, X_THREAD_IN, -1.19, holesOn(12, R_INNER, 0.03, 0)), PM.cover));
+    const XT = X_THREAD_IN;
+    cover.add(part(holed(RCV, 0, X_RC, XT, [...holesOn(12, R_INNER, 0.028, 0), ...holesOn(20, R_OUTER, 0.025, 0)]), PM.cover));
+    cover.add(part(holed(0.598, 0, XT, -1.19, holesOn(12, R_INNER, 0.028, 0)), PM.cover));
     cover.add(part(cylX(0.42, -1.19, -1.16, 64), PM.cover));
     clipify(cover);
-    const XT = X_THREAD_IN;
-    cap(cover, [polyS([[X_MOUTH - 0.02, -(R_LOCK_ID - 0.006)], [XT, -(R_LOCK_ID - 0.006)], [XT, -0.598], [-1.19, -0.598], [-1.19, -0.42], [-1.16, -0.42],
-      [-1.16, 0.42], [-1.19, 0.42], [-1.19, 0.598], [XT, 0.598], [XT, R_LOCK_ID - 0.006], [X_MOUTH - 0.02, R_LOCK_ID - 0.006]])], PC.cover, 0);
+    {
+      const top = [[X_RC, RCV], [XT, RCV], [XT, 0.598], [-1.19, 0.598], [-1.19, 0.42], [-1.16, 0.42]];
+      cap(cover, [polyS([...mirror(top).reverse(), ...top])], PC.cover, 0);
+    }
     root.add(cover);
-    // threaded ring with both push-bolt rows
+    // threaded ring: outboard of the cover, buttress thread on its outside, tapped for both push-bolt rows
     const lock = new THREE.Group();
-    lock.add(part(holed(RTH - 0.006, R_LOCK_ID, X_MOUTH - 0.02, X_THREAD_IN, [...holesOn(12, R_INNER, 0.026, 0), ...holesOn(20, R_OUTER, 0.024, 0)]), PM.lock));
-    lock.add(helix(RTH - 0.004, X_MOUTH, X_THREAD_IN - 0.02, 9));
+    lock.add(part(holed(ROOT_L + 0.001, R_RB, X_MOUTH - 0.02, X_RC, [...holesOn(12, R_INNER, 0.022, 0), ...holesOn(20, R_OUTER, 0.022, 0)]), PM.lock, { edges: 20 }));
+    lock.add(ringThread(CREST_L, ROOT_L, X_MOUTH - 0.012, X_RC - 0.008, PITCH_T));
     const mark = markLine(0.2, 0.47); mark.position.x = X_MOUTH - 0.025; mark.rotation.x = Math.PI / 12;
     lock.add(mark);
     clipify(lock);
@@ -629,19 +716,24 @@ export default {
       if (key === lockCapKey) return;
       lockCapKey = key;
       if (lockCapMesh) { lockCap.remove(lockCapMesh); lockCapMesh.children.forEach((c) => c.geometry.dispose()); caps.splice(caps.indexOf(lockCapMesh), 1); }
-      const x0 = X_MOUTH - 0.02, x1 = X_THREAD_IN;
-      const top = [[x0 + 0, R_LOCK_ID], [x1, R_LOCK_ID], ...ringTeeth(x0, x1, origin - dx)];
+      const x0 = X_MOUTH - 0.02, x1 = X_RC;
+      const top = [[x0 + 0, R_RB], [x1, R_RB], ...ringTeeth(x0, x1, origin - dx)];
       lockCapMesh = capGroup([polyS(top), polyS(mirror(top))], PC.lock, 1, Z.part);
       lockCapMesh.visible = capsOn;
       lockCap.add(lockCapMesh);
     }
-    const pushRods = clipify(rodRing(12, R_INNER, -1.36, -1.19, 0.022, PM.pushRod, 0));
-    cap(pushRods, band(-1.36, -1.19, R_INNER - 0.022, R_INNER + 0.022), PC.pushRod, 0, Z.bolt);
-    const innerBolts = clipify(boltRing(12, R_INNER, HEAD0, HEAD1, -1.36, 0.02, 0.036, PM.innerBolt, 0));
-    cap(innerBolts, boltCaps(R_INNER, HEAD0, HEAD1, -1.36, 0.02, 0.036), PC.innerBolt, 1, Z.bolt);
-    const outerBolts = clipify(boltRing(20, R_OUTER, HEAD0, HEAD1, X_THREAD_IN, 0.02, 0.034, PM.outerBolt, 0));
-    cap(outerBolts, boltCaps(R_OUTER, HEAD0, HEAD1, X_THREAD_IN, 0.02, 0.034), PC.outerBolt, 1, Z.bolt);
-    root.add(pushRods, innerBolts, outerBolts);
+    // push bolts thread into the ring; each drives a push rod through the cover:
+    // inner rods onto the inner compression ring, outer rods onto the outer compression ring
+    const ROD0 = X_RC - 0.09;
+    const pushRods = clipify(rodRing(12, R_INNER, ROD0, -1.19, 0.024, PM.pushRod, 0));
+    cap(pushRods, band(ROD0, -1.19, R_INNER - 0.024, R_INNER + 0.024), PC.pushRod, 0, Z.bolt);
+    const outerRods = clipify(rodRing(20, R_OUTER, ROD0, XT, 0.022, PM.outerRod, 0));
+    cap(outerRods, band(ROD0, XT, R_OUTER - 0.022, R_OUTER + 0.022), PC.outerRod, 0, Z.bolt);
+    const innerBolts = clipify(boltRing(12, R_INNER, HEAD0, HEAD1, ROD0, 0.02, 0.036, PM.innerBolt, 0));
+    cap(innerBolts, boltCaps(R_INNER, HEAD0, HEAD1, ROD0, 0.02, 0.036), PC.innerBolt, 1, Z.bolt);
+    const outerBolts = clipify(boltRing(20, R_OUTER, HEAD0, HEAD1, ROD0, 0.02, 0.034, PM.outerBolt, 0));
+    cap(outerBolts, boltCaps(R_OUTER, HEAD0, HEAD1, ROD0, 0.02, 0.034), PC.outerBolt, 1, Z.bolt);
+    root.add(pushRods, outerRods, innerBolts, outerBolts);
 
     // ================= exploded closure: stacking order along the axis, out of the mouth =================
     const EX = [
@@ -656,10 +748,10 @@ export default {
       { o: diaphragm, x: [-1.16, X_SEAT - 0.015] },
       { o: innerComp, x: [-1.19, -1.16] },
       { o: outerComp, x: [X_THREAD_IN, -1.16] },
-      { o: pushRods, x: [-1.36, -1.19] },
-      { o: cover, x: [X_MOUTH - 0.02, -1.16] },
-      { o: [lock, lockCap], x: [X_MOUTH - 0.02, X_THREAD_IN] },
-      { o: [innerBolts, outerBolts], x: [HEAD0, X_THREAD_IN] },
+      { o: [pushRods, outerRods], x: [ROD0, -1.19] },
+      { o: cover, x: [X_RC, -1.16] },
+      { o: [lock, lockCap], x: [X_MOUTH - 0.02, X_RC] },
+      { o: [innerBolts, outerBolts], x: [HEAD0, ROD0] },
     ];
     {
       let cur = -2.08;
@@ -807,6 +899,7 @@ export default {
       lockCap.visible = lock.visible; lockCap.position.x = lock.position.x;
       updateLockCap(lock.position.x, X_THREAD_IN + (lock.position.x - screwDx));
       show(pushRods, phi, 302); pushRods.position.x = -(1 - P(302, 312)) * 0.7 + exDx(pushRods);
+      show(outerRods, phi, 302); outerRods.position.x = -(1 - P(302, 312)) * 0.7 + exDx(outerRods);
       show(innerBolts, phi, 308); innerBolts.position.x = -(1 - P(308, 320)) * 0.5 + exDx(innerBolts);
       show(outerBolts, phi, 322); outerBolts.position.x = -(1 - P(322, 340)) * 0.5 + exDx(outerBolts);
       const on = state.layers.flow ? P(344, 350) * (1 - ex) : 0;
@@ -825,9 +918,9 @@ export default {
     const hide = (v) => { camera.getWorldDirection(tmp); return v.copy(camera.position).addScaledVector(tmp, -1); };
     const mode = () => (ex > 0.5 ? 'x' : secOn ? 's' : 'p');
     const SETS = {
-      p: [1, 2, 3, 5, 14, 20, 21, 22, 23, 24, 25],
-      s: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21],
-      x: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20],
+      p: [1, 2, 3, 14, 20, 21, 22, 23, 24, 25],
+      s: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 26, 27, 28],
+      x: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 26, 27, 28],
     };
     const on = (o, x, y, z = 0) => (v) => o.localToWorld(v.set(x, y, z));
     const C_ = (n, name, a, f, alt) => ({ n, name, at: (v) => {
@@ -837,7 +930,7 @@ export default {
     } });
     // what each balloon points at, for the hover highlight and the click-to-inspect view
     const PARTS = {
-      1: [lock], 2: [outerBolts], 3: [innerBolts], 4: [pushRods], 5: [cover], 6: [outerComp], 7: [innerComp], 8: [diaphragm],
+      1: [lock], 2: [outerBolts], 3: [innerBolts], 4: [pushRods], 26: [outerRods], 27: [cbox, cbBolts], 28: [sGasket], 5: [cover], 6: [outerComp], 7: [innerComp], 8: [diaphragm],
       9: [dGasket], 10: [backing], 11: [pbox], 12: [pGasket], 13: sleeveParts.slice(5), 14: tubeNozzles, 15: segs, 16: [srBolts],
       17: sleeveParts.slice(0, 1), 18: sleeveParts.slice(1, 5), 19: [tsGasket], 20: [ts], 21: chanGlass, 22: shellGlass,
       23: shellNozzles, 24: uGroups, 25: baffles,
@@ -849,10 +942,10 @@ export default {
       setLayer(key, isOn) { if (key === 'shell') glassBits.forEach((o) => { o.visible = isOn; }); },
       callouts: withParts([
         C_(1, 'Threaded ring', 262, on(lockCap, X_MOUTH + 0.12, 0.6), on(lock, X_MOUTH - 0.02, 0.55, 0.4)),
-        C_(2, 'Outer push rods & bolts', 322, on(outerBolts, HEAD0 + 0.02, R_OUTER), on(outerBolts, HEAD0, -R_OUTER * 0.81, R_OUTER * 0.59)),
+        C_(2, 'Outer push bolts', 322, on(outerBolts, HEAD0 + 0.02, R_OUTER), on(outerBolts, HEAD0, -R_OUTER * 0.81, R_OUTER * 0.59)),
         C_(3, 'Inner push bolts', 308, on(innerBolts, HEAD0 + 0.02, -R_INNER), on(innerBolts, HEAD0, R_INNER * 0.5, R_INNER * 0.866)),
-        C_(4, 'Inner push rods', 302, on(pushRods, -1.27, -R_INNER)),
-        C_(5, 'Channel cover', 262, on(cover, X_MOUTH + 0.2, -0.15), on(cover, X_MOUTH - 0.02, -0.2, 0.2)),
+        C_(4, 'Inner push rods', 302, on(pushRods, -1.42, R_INNER)),
+        C_(5, 'Channel cover', 262, on(cover, -1.45, -0.15)),
         C_(6, 'Outer compression ring', 256, on(outerComp, -1.25, 0.63)),
         C_(7, 'Inner compression ring', 251, on(innerComp, -1.175, -0.55)),
         C_(8, 'Diaphragm', 245, on(diaphragm, -1.151, 0.15)),
@@ -873,6 +966,9 @@ export default {
         C_(23, 'Shell-side nozzle neck, RTJ flange', 110, on(shell, 4.25, 0.98, 0.12)),
         C_(24, 'U-tubes', 64, on(uGroups[0], XB + 0.08, 0.04, 0.05)),
         C_(25, 'Baffles', 24, on(baffles[0], 0, -0.32, 0.38)),
+        C_(26, 'Outer push rods', 302, on(outerRods, -1.42, -R_OUTER)),
+        C_(27, 'Internal channel box', 168, on(cbox, X_NOZ - R_BORE / K - 0.04, -(R_SL_IN - 0.02))),
+        C_(28, 'Sleeve gasket', 168, on(sGasket, X_NOZ + R_BORE / K + 0.04, R_SL_IN - 0.003)),
       ]),
       readouts: [
         { label: 'Step', value: ({ phi }) => `${stepOf(phi) + 1} of ${S.length}` },

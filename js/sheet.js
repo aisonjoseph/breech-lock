@@ -536,7 +536,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     el.hidden = false; insp.open = true;
     document.body.classList.add('insp-on');
     sizeInspect();
-    const dist = rad / Math.sin((cam.fov * D2R) / 2) * (cam.aspect < 1 ? 0.85 / cam.aspect : 0.78);
+    const dist = rad / Math.sin((cam.fov * D2R) / 2) * (cam.aspect < 1 ? 0.95 / cam.aspect : 0.9);
     const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
     cam.position.copy(dir.multiplyScalar(dist));
     cam.near = dist / 100; cam.far = dist * 10; cam.updateProjectionMatrix();
