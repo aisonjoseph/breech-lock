@@ -166,6 +166,8 @@ const shownObj = (o) => { while (o) { if (!o.visible) return false; o = o.parent
 const labels = $('#labels'), leaders = $('#leaders'), pool = []; const v = new THREE.Vector3(), a3 = new THREE.Vector3(), v3 = new THREE.Vector3();
 function label(i) { if (!pool[i]) { const b = document.createElement('button'), l = document.createElementNS('http://www.w3.org/2000/svg', 'line'), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 3); labels.append(b); leaders.append(l, c); b.onpointerenter = () => { S.hover = b.dataset.part || null; repaint(); }; b.onpointerleave = () => { S.hover = null; repaint(); }; b.onclick = () => { if (b.dataset.part) inspect(b.dataset.part); }; pool[i] = { b, l, c }; } return pool[i]; }
 const behind = (p) => { const d = v3.copy(p).sub(camera.position), L = d.length(); d.divideScalar(L); const b = -camera.position.dot(d); return camera.position.lengthSq() - b * b < orbit.R ** 2 && L > b; };
+/** heights: each name sits beside its own line, in the same order, pushed apart just enough to read */
+function spread(list, half, gap) { const row = list.filter((w) => !/^At/.test(w.text)); list.forEach((w) => { w.ly = w.y - half; }); for (let n = 0; n < 200; n++) for (let i = 1; i < row.length; i++) { const d = gap - (row[i].ly - row[i - 1].ly); if (d > 0) { row[i].ly += d / 2; row[i - 1].ly -= d / 2; } } }
 function drawLabels() {
   const want = [], ev = st.ev || EVENTS[47], box = canvas.getBoundingClientRect(), W = box.width, H = box.height, add = (text, id, p, isNew) => { v.copy(p).project(camera); if (v.z < 1) want.push({ text, id, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, n: isNew }); };
   if (S.mode === 'build' && !S.fresh) { for (const [id] of ev.add) if (st.parts[id].visible) add(EL[id].name, id, st.anchor(id, a3), true); for (const m of ev.move) if (!ev.add.some((x) => x[0] === m[0]) && st.u > m[3] - .1 && st.u < m[4] + .1) add(EL[m[0]].name, m[0], st.anchor(m[0], a3), true); }
@@ -174,12 +176,13 @@ function drawLabels() {
   if (S.mode === 'countries' && S.only) for (const id of Object.keys(EL)) if (EL[id][S.by] === S.only && EL[id].big && st.parts[id].visible) add(EL[id].name, id, st.anchor(id, a3), true);
   if (S.labels && S.mode !== 'orbit' && S.mode !== 'trip') for (const id of Object.keys(EL)) if (EL[id].big && st.parts[id].visible && !want.some((w) => w.id === id)) add(EL[id].name, id, st.anchor(id, a3));
   if (S.mode === 'orbit' || S.mode === 'trip') { want.length = 0; for (const [text, p, c, onGround] of (S.mode === 'orbit' ? orbit : trip).labels()) { if (onGround && v3.copy(camera.position).sub(p).dot(p) < 0) continue; if (S.mode === 'orbit' && orbit.top < .5 && !onGround && behind(p)) continue; v.copy(p).project(camera); if (v.z < 1) want.push({ text, id: null, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, n: c === '#ff6b42', c: c && c !== '#ff6b42' ? c : null }); } }
+  if (S.mode === 'orbit') { want.sort((a, b) => a.y - b.y); if (orbit.top > .5) spread(want, 13, 30.5); }
   if (ev.today && S.mode === 'build') for (const x of st.extra) if (x.o.visible) add(x.name, null, a3.set(0, 4, 0).applyQuaternion(x.o.quaternion).add(x.o.position));
   const put = [], left = phone() ? 6 : side.offsetWidth - 40, top = phone() ? 96 : 76, bot = H - (phone() ? 90 : 120); let n = 0;
   for (const w of want) {
     if (w.x < left || w.x > W - 6 || w.y < top || w.y > bot + 20) continue;
     const { b, l, c } = label(n); if (b.textContent !== w.text) { b.textContent = w.text; w.fresh = 1; } b.dataset.part = w.id || ''; b.className = w.n ? 'new' : w.c ? 'arm' : ''; b.style.setProperty('--c', w.c || ''); b.hidden = false; const bw = b._w = w.fresh || !b._w ? b.offsetWidth : b._w, bh = 26; let ok = null;
-    for (const [dx, dy] of [[26, -46], [-26 - bw, -46], [26, 28], [-26 - bw, 28], [40, -84], [-40 - bw, -84], [40, 66], [-40 - bw, 66], [60, -122], [-60 - bw, -122]]) { const x = w.x + dx, y = w.y + dy; if (x < left || x + bw > W - 8 || y < top || y + bh > bot) continue; if (put.every((q) => x > q[0] + q[2] + 6 || x + bw + 6 < q[0] || y > q[1] + bh + 4 || y + bh + 4 < q[1])) { ok = [x, y, dx > 0]; break; } }
+    for (const [dx, dy] of w.ly !== undefined ? [[(w.n && /^At/.test(w.text) ? (phone() ? -112 : -60) : -24) - bw, w.ly - w.y]] : [[26, -46], [-26 - bw, -46], [26, 28], [-26 - bw, 28], [40, -84], [-40 - bw, -84], [40, 66], [-40 - bw, 66], [60, -122], [-60 - bw, -122]]) { const x = w.x + dx, y = w.y + dy; if (x < left || x + bw > W - 8 || y < top || y + bh > bot) continue; if (put.every((q) => x > q[0] + q[2] + 6 || x + bw + 6 < q[0] || y > q[1] + bh + 4 || y + bh + 4 < q[1])) { ok = [x, y, dx > 0]; break; } }
     if (!ok) { b.hidden = true; continue; } put.push([ok[0], ok[1], bw]);
     b.style.transform = `translate(${Math.round(ok[0])}px,${Math.round(ok[1])}px)`; const lx = ok[2] ? ok[0] : ok[0] + bw; l.setAttribute('x1', w.x); l.setAttribute('y1', w.y); l.setAttribute('x2', lx); l.setAttribute('y2', ok[1] + bh / 2); c.setAttribute('cx', w.x); c.setAttribute('cy', w.y); for (const q of [l, c]) { q.style.display = ''; q.classList.toggle('hot', !!w.n); q.style.stroke = w.c || ''; q.style.fill = w.c || ''; } n++;
   }
@@ -259,5 +262,5 @@ function frame(ms) {
 }
 materials(); repaint(); resize(); addEventListener('resize', resize); new ResizeObserver(resize).observe(stage);
 panel(true); cam.r = 62; cam.az = 36; cam.el = 22; document.fonts?.ready.then(() => { buildTrack(); pool.forEach((p) => { p.b._w = 0; }); });
-$('#wait').remove(); window.ISS = { orbit, trip, S, st, cam, camera, renderer, scene, sky, earth, update, draw, frame, setMode, goStep, goYear, place, resize, EVENTS, DOCKS, TOTAL, controls, repaint, inspect };
+$('#wait').remove(); window.ISS = { orbit, trip, S, st, cam, camera, renderer, scene, sky, earth, update, draw, frame, setMode, goStep, goYear, place, resize, EVENTS, DOCKS, TOTAL, controls, repaint, inspect, spread };
 if (!window.ISS_FILM) requestAnimationFrame(frame);

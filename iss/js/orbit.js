@@ -89,7 +89,7 @@ export function buildOrbit(renderer, stars) {
   };
   /** labels: [text, position, colour] */
   o.labels = () => {
-    const out = [], w = (v) => root.localToWorld(v.clone()); if (o.top > .97) { const s = ORBIT[o.i], side = (x, km) => V(0, 1, 0).multiplyScalar(R + km * KM).applyAxisAngle(V(0, 0, 1), x); for (const x of [...marks, ...old]) if (x.m.visible && x.km) out.push([x.n, side(-.03, x.km), x.c === '#ffffff' ? '' : x.c]); if (s.history && o.u < .8) out.push([`Height now ${Math.round(o.h)} km`, V(0, R + o.h * KM, 0), '#ff6b42']); }
+    const out = [], w = (v) => root.localToWorld(v.clone()); if (o.top > .97) { const s = ORBIT[o.i], side = (x, km) => V(0, 1, 0).multiplyScalar(R + km * KM).applyAxisAngle(V(0, 0, 1), x); for (const x of [...marks, ...old]) if (x.m.visible && x.km) out.push([x.n, side(-.03, x.km), x.c === '#ffffff' ? '' : x.c]); if (s.history && o.u < .8) out.push([`At ${Math.round(o.h)} km`, V(0, R + o.h * KM, 0), '#ff6b42']); }
     else if (o.top < .05) { out.push(['Space Station, 418 km up', w(mini.position), '#ff6b42']); if (o.i === 0) { out.push(['Equator', V(R * .72, 0, R * .69), '']); out.push(['Tilt 51.6°', V(0, -Math.sin(TILT / 2), Math.cos(TILT / 2)).multiplyScalar(R + 9), '#ffc233']); for (const x of sites) { const p = x.m.getWorldPosition(V(0, 0, 0)); out.push([x.n, p, '#ffc233', 1]); } } }
     return out;
   };

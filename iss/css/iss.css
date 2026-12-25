@@ -61,7 +61,7 @@ dl { margin: 16px 0 0; } dl div { display: grid; grid-template-columns: 116px mi
 
 #leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #leaders line { stroke: var(--ink); stroke-width: 1.2; opacity: .7; } #leaders circle { fill: var(--ink); } #leaders .hot { stroke: var(--mark); fill: var(--mark); opacity: 1; }
-#labels button { position: absolute; left: 0; top: 0; padding: 2px 8px; font-size: 15px; font-weight: 500; line-height: 22px; white-space: nowrap; border-radius: 4px; background: rgba(5, 8, 15, .62); }
+#labels button { position: absolute; left: 0; top: 0; padding: 2px 8px; font-size: 15px; font-weight: 500; line-height: 22px; white-space: nowrap; border-radius: 4px; background: rgba(5, 8, 15, .86); }
 #labels button.new { background: var(--mark); color: #160500; font-weight: 600; } #labels button.arm { background: var(--c); color: #06121c; font-weight: 600; } #labels button:hover { background: var(--ink); color: var(--ground); }
 
 .dock { grid-row: 3; z-index: 3; display: flex; align-items: flex-end; gap: 26px; padding: 26px 28px 18px; background: linear-gradient(transparent, rgba(5, 8, 15, .72) 45%); }
