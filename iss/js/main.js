@@ -186,7 +186,7 @@ function aim(dt) {
   want.c.set(q[0], q[1], q[2]); want.r = q[3]; want.az = q[4]; want.el = q[5];
   if (S.mode === 'dock' && DOCKS[S.dock].craft === 'shuttle') { const k = 1 - ease(.5, .82, S.k), o = st.visitor('shuttle').position; want.r += (Math.max(want.r, S.dist * .5 + 30) - want.r) * k; want.c.lerp(v3.set(8, 0, 0).lerp(o, .58), k); }
   if (!S.follow) { controls.update(); return; }
-  const m = dt < 0 ? 1 : 1 - Math.exp(-dt * 2.4); cam.c.lerp(want.c, m); cam.r += (want.r - cam.r) * m; cam.az += (want.az + (S.spin || 0) - cam.az) * m; cam.el += (want.el - cam.el) * m; place();
+  const m = dt < 0 ? 1 : 1 - Math.exp(-dt * 2.4 * (S.rate || 1)); cam.c.lerp(want.c, m); cam.r += (want.r - cam.r) * m; cam.az += (want.az + (S.spin || 0) - cam.az) * m; cam.el += (want.el - cam.el) * m; place();
 }
 function place() { const h = Math.tan(camera.fov / 2 * D), asp = Math.min(1, camera.aspect * (phone() ? 1 : .8)), d = cam.r / Math.sin(Math.atan(h * asp)) * .82, a = cam.az * D, e = cam.el * D; controls.target.copy(cam.c); camera.position.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).multiplyScalar(d).add(cam.c); camera.lookAt(cam.c); controls.update(); }
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; if (phone()) camera.setViewOffset(w, h, 0, -h * .04, w, h); else camera.setViewOffset(w, h, -side.offsetWidth * .52, h * .015, w, h); camera.updateProjectionMatrix(); buildTrack(); pool.forEach((p) => { p.b._w = 0; }); }
