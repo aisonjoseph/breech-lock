@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building the Space Station</title>
+<meta name="claude:search" content="Interactive 3D model of the International Space Station that assembles itself part by part from 1998 to 2026. Play the build, step through it year by year, colour the parts by the country that made them, and watch a Space Shuttle, Dragon, Soyuz or Cygnus dock. Full-screen view above Earth. Also: ISS assembly timeline, space station explorer.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&amp;family=Barlow:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="css/iss.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js" } }</script>
+</head>
+<body>
+<div id="app" data-mode="build">
+  <div class="stage"><canvas id="gl" aria-label="3D model of the International Space Station"></canvas><svg id="leaders" aria-hidden="true"></svg><div id="labels"></div></div>
+  <header>
+    <h1>Building the Space Station</h1>
+    <nav id="tabs" aria-label="View">
+      <button data-mode="build" aria-pressed="true">Assembly</button><button data-mode="years">Years</button><button data-mode="countries">Countries</button><button data-mode="dock">Docking</button>
+    </nav>
+    <div class="tools"><button id="labelBtn" aria-pressed="false">Labels</button><button id="reset">Reset view</button><button id="about">Sources</button></div>
+  </header>
+  <section class="side" id="side" aria-live="polite"></section>
+  <footer class="dock">
+    <div class="transport"><button id="prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M18 5 9 12l9 7M6 5v14"/></svg></button><button id="play" aria-label="Play"><svg class="pl" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="m6 5 9 7-9 7M18 5v14"/></svg></button></div>
+    <div id="track"></div>
+    <div id="speed" role="group" aria-label="Speed"><button data-s="0.5">½×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+  </footer>
+  <p class="wait" id="wait">Loading the 3D model</p>
+</div>
+<dialog id="part"><button class="x" aria-label="Close">×</button><div class="view"><canvas></canvas></div><div class="info"></div></dialog>
+<dialog id="notes"><button class="x" aria-label="Close">×</button><h2>Sources and what is simplified</h2><div class="info"></div></dialog>
+<noscript><p class="wait">This page needs JavaScript to draw the 3D model.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

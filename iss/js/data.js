@@ -1,0 +1,243 @@
+/* What the station is made of and the order it went up. Lengths in metres.
+   Axes: +x forward (direction of flight), +y up (away from Earth), +z starboard.
+   A pose is p = inboard face, d = outward direction, u = which way the part's own x axis points. */
+
+export const COUNTRY = {
+  US: { name: 'United States', agency: 'NASA', color: '#4d8dff' },
+  RU: { name: 'Russia', agency: 'Roscosmos', color: '#f0524a' },
+  IT: { name: 'Italy', agency: '', color: '#45c483' },
+  JP: { name: 'Japan', agency: 'JAXA', color: '#f49ac1' },
+  CA: { name: 'Canada', agency: 'CSA', color: '#ff9d3c' },
+  DE: { name: 'Germany', agency: '', color: '#ffd84a' },
+  NL: { name: 'Netherlands', agency: '', color: '#b98cff' },
+  CH: { name: 'Switzerland', agency: '', color: '#5fd6e0' },
+  EU: { name: 'Europe', agency: 'ESA', color: '#ffd84a' },
+};
+
+/* Where the truss line runs, and where the berthing ports are. */
+export const T = { x: -0.5, y: 5.35 };
+const UX = -6.6, NX = 9.2, SX = -25.4, RX = -13.3, NZ = -7.3;   // Unity, Harmony, Zvezda, Zarya and Tranquility port stations
+const port = (z) => ({ p: [T.x, T.y, -z], d: [0, 0, -1], u: [1, 0, 0] });
+const star = (z) => ({ p: [T.x, T.y, z], d: [0, 0, 1], u: [-1, 0, 0] });
+
+export const POSE = {
+  zarya: { p: [-11.56, 0, 0], d: [-1, 0, 0], u: [0, 1, 0] },
+  pma1: { p: [-9.7, 0, 0], d: [-1, 0, 0], u: [0, 1, 0] },
+  unity: { p: [-4.25, 0, 0], d: [-1, 0, 0], u: [0, 1, 0] },
+  pma2_unity: { p: [-4.25, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  pma2_z1: { p: [-4.4, 4.9, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  pma2_destiny: { p: [4.25, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  pma2_harmony: { p: [11.15, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  pma3_nadir: { p: [UX, -2.3, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  pma3_port: { p: [UX, 0, -2.3], d: [0, 0, -1], u: [1, 0, 0] },
+  pma3_zenith: { p: [NX, 2.3, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  pma3_n3: { p: [UX, 0, -9.3], d: [0, 0, -1], u: [1, 0, 0] },
+  zvezda: { p: [-24.1, 0, 0], d: [-1, 0, 0], u: [0, 1, 0] },
+  z1: { p: [UX, 2.3, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  p6_z1: { p: [UX, 6.9, 0], d: [0, 1, 0], u: [0, 0, -1] },
+  p6: port(37.5), s6: star(37.5),
+  destiny: { p: [-4.25, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  quest: { p: [UX, 0, 2.3], d: [0, 0, 1], u: [1, 0, 0] },
+  pirs: { p: [SX, -1.2, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  poisk: { p: [SX, 1.2, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  s0: port(-6.7), s1: star(6.7), p1: port(6.7), p34: port(20.4), s34: star(20.4), p5: port(34.1), s5: star(34.1),
+  arm: { p: [0, 0, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  mbs: { p: [T.x + 2.5, T.y, -2.5], d: [1, 0, 0], u: [0, 1, 0] },
+  harmony_unity: { p: [UX, 0, -2.3], d: [0, 0, -1], u: [1, 0, 0] },
+  harmony: { p: [4.25, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  columbus: { p: [NX, 0, 2.3], d: [0, 0, 1], u: [1, 0, 0] },
+  kibo: { p: [NX, 0, -2.3], d: [0, 0, -1], u: [1, 0, 0] },
+  jlp_harmony: { p: [NX, 2.3, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  jlp: { p: [NX, 2.25, -7], d: [0, 1, 0], u: [1, 0, 0] },
+  jef: { p: [NX, -0.9, -13.6], d: [0, 0, -1], u: [1, 0, 0] },
+  dextre: { p: [T.x + 3.9, T.y - 0.4, -5.6], d: [0, -1, 0], u: [1, 0, 0] },
+  tranquility: { p: [UX, 0, -2.3], d: [0, 0, -1], u: [1, 0, 0] },
+  cupola_end: { p: [UX, 0, -9.2], d: [0, 0, -1], u: [1, 0, 0] },
+  cupola: { p: [UX, -2.3, NZ], d: [0, -1, 0], u: [1, 0, 0] },
+  rassvet: { p: [RX, -1.5, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  leonardo_unity: { p: [UX, -2.3, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  leonardo: { p: [UX + 2.3, 0, NZ], d: [1, 0, 0], u: [0, 1, 0] },
+  beam: { p: [UX - 2.3, 0, NZ], d: [-1, 0, 0], u: [0, 1, 0] },
+  bishop: { p: [UX, 0, -9.3], d: [0, 0, -1], u: [1, 0, 0] },
+  elc1: { p: [T.x, T.y - 2.5, -22.6], d: [0, -1, 0], u: [1, 0, 0] },
+  elc2: { p: [T.x, T.y + 2.5, 22.6], d: [0, 1, 0], u: [1, 0, 0] },
+  elc3: { p: [T.x, T.y + 2.5, -22.6], d: [0, 1, 0], u: [1, 0, 0] },
+  elc4: { p: [T.x, T.y - 2.5, 22.6], d: [0, -1, 0], u: [1, 0, 0] },
+  ams: { p: [T.x, T.y + 2.5, 18.2], d: [0, 1, 0], u: [1, 0, 0] },
+  ida2: { p: [13.01, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  ida3: { p: [NX, 4.16, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  nauka: { p: [SX, -1.2, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  prichal: { p: [SX, -14.3, 0], d: [0, -1, 0], u: [1, 0, 0] },
+};
+/* Docking faces that visiting craft fly to. */
+export const PORT = {
+  unityFwd: { p: [-2.39, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  unityNadir: { p: [UX, -2.3, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  unityNadirPma: { p: [UX, -4.16, 0], d: [0, -1, 0], u: [-1, 0, 0] },
+  destinyFwd: { p: [6.11, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  harmonyFwd: { p: [13.01, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  harmonyFwdIda: { p: [13.6, 0, 0], d: [1, 0, 0], u: [0, 1, 0] },
+  harmonyZenithIda: { p: [NX, 4.75, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  harmonyNadir: { p: [NX, -2.3, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  zvezdaAft: { p: [-37.2, 0, 0], d: [-1, 0, 0], u: [0, 1, 0] },
+  poisk: { p: [SX, 5.25, 0], d: [0, 1, 0], u: [1, 0, 0] },
+  rassvet: { p: [RX, -7.5, 0], d: [0, -1, 0], u: [1, 0, 0] },
+  prichal: { p: [SX, -19.2, 0], d: [0, -1, 0], u: [1, 0, 0] },
+};
+
+/* id: name, own (partner), built (country), where it was made, size, mass, what it does, big (gets a label in the finished view) */
+const el = (name, own, built, maker, size, mass, role, big) => ({ name, own, built, maker, size, mass, role, big });
+export const EL = {
+  zarya: el('Zarya', 'US', 'RU', 'Khrunichev, Moscow', '12.99 × 4.1 m', '24,968 kg', 'The first piece. It gave power, propulsion and attitude control to the early station; it is now mainly storage and fuel. Built in Russia, paid for by the United States.', 1),
+  unity: el('Unity', 'US', 'US', 'Boeing, Huntsville', '5.5 × 4.3 m', '11,895 kg', 'Node 1. Six berthing ports join the Russian and US halves of the station.', 1),
+  pma1: el('Mating adapter 1', 'US', 'US', 'Boeing', '1.86 × 1.9 m', '1,589 kg', 'The permanent link between Unity and Zarya.'),
+  pma2: el('Mating adapter 2', 'US', 'US', 'Boeing', '1.86 × 1.9 m', '1,376 kg', 'The forward docking port. Shuttles docked here, and Dragons do now.'),
+  zvezda: el('Zvezda', 'RU', 'RU', 'Khrunichev and Energia', '13.1 × 4.2 m', '24,604 kg', 'Service module: the first living quarters, life support and the engines that raise the orbit.', 1),
+  z1: el('Z1 truss', 'US', 'US', 'Boeing', '4.6 × 4.2 m', '8,755 kg', 'Holds the gyroscopes that turn the station without burning fuel, and carried the first big solar arrays.'),
+  pma3: el('Mating adapter 3', 'US', 'US', 'Boeing', '1.86 × 1.9 m', '1,183 kg', 'The spare docking port. It has been moved around the station several times.'),
+  p6: el('P6 solar arrays', 'US', 'US', 'Boeing and Lockheed Martin', 'two wings, each 34 × 12 m', '15,824 kg', 'The first US solar wings. They stood on top of the station until 2007, then moved to the far port end.', 1),
+  destiny: el('Destiny', 'US', 'US', 'Boeing, Huntsville', '8.5 × 4.3 m', '14,515 kg', 'The US laboratory.', 1),
+  arm: el('Canadarm2', 'CA', 'CA', 'MDA, Brampton', '17.6 m long', '1,800 kg', 'The robot arm that assembled most of the station and still catches cargo ships.', 1),
+  quest: el('Quest', 'US', 'US', 'Boeing, Huntsville', '5.5 × 4 m', '', 'The US airlock for spacewalks.', 1),
+  pirs: el('Pirs', 'RU', 'RU', 'Energia', '4.9 × 2.55 m', '', 'Russian docking port and airlock. Taken off in July 2021 to make room for Nauka.', 1),
+  s0: el('S0 truss', 'US', 'US', 'Boeing', '13.4 m', '13,971 kg', 'The centre of the backbone, fixed on top of Destiny.', 1),
+  mbs: el('Mobile base', 'CA', 'CA', 'MDA, Brampton', '5.7 × 4.5 × 2.9 m', '1,450 kg', 'The cart that carries Canadarm2 along the truss.'),
+  s1: el('S1 truss', 'US', 'US', 'Boeing', '13.7 m', '14,124 kg', 'Backbone segment with three cooling radiators.', 1),
+  p1: el('P1 truss', 'US', 'US', 'Boeing', '13.7 m', '14,003 kg', 'Backbone segment with three cooling radiators.', 1),
+  p34: el('P3/P4 solar arrays', 'US', 'US', 'Boeing and Lockheed Martin', '13.7 m, wings 34 × 12 m', '15,824 kg', 'The second pair of wings, on a joint that follows the Sun.', 1),
+  p5: el('P5 spacer', 'US', 'US', 'Boeing', '3.37 m', '1,864 kg', 'Keeps the P4 and P6 wings apart.'),
+  s34: el('S3/S4 solar arrays', 'US', 'US', 'Boeing and Lockheed Martin', '13.7 m, wings 34 × 12 m', '15,824 kg', 'The third pair of wings, on the starboard side.', 1),
+  s5: el('S5 spacer', 'US', 'US', 'Boeing', '3.37 m', '1,818 kg', 'Keeps the S4 and S6 wings apart.'),
+  harmony: el('Harmony', 'US', 'IT', 'Thales Alenia Space, Turin', '6.7 × 4.4 m', '14,300 kg', 'Node 2. The European and Japanese labs, and most visiting Dragons, attach here.', 1),
+  columbus: el('Columbus', 'EU', 'DE', 'EADS Astrium, Bremen', '6.9 × 4.5 m', '10,300 kg', 'The European laboratory.', 1),
+  jlp: el('Kibo storage module', 'JP', 'JP', 'Mitsubishi Heavy Industries', '3.9 × 4.4 m', '4,200 kg', 'The storage room of the Japanese lab. It waited on Harmony until the lab arrived.'),
+  dextre: el('Dextre', 'CA', 'CA', 'MDA, Brampton', '', '1,662 kg', 'A two-armed robot for repair work outside.'),
+  kibo: el('Kibo laboratory', 'JP', 'JP', 'Mitsubishi Heavy Industries', '11.2 × 4.4 m', '15,900 kg', 'The largest laboratory on the station, with its own robot arm.', 1),
+  s6: el('S6 solar arrays', 'US', 'US', 'Boeing and Lockheed Martin', '13.7 m, wings 34 × 12 m', '15,824 kg', 'The last pair of wings. It completed the backbone.', 1),
+  jef: el('Kibo outdoor platform', 'JP', 'JP', 'Japan', '5.6 × 5 × 4 m', '4,000 kg', 'A porch for experiments in open space.', 1),
+  poisk: el('Poisk', 'RU', 'RU', 'Energia', '4.05 × 2.55 m', '', 'Russian docking port and airlock on top of Zvezda.', 1),
+  elc1: el('External carrier 1', 'US', 'US', 'NASA Goddard', '', '', 'Shelf for spare parts and experiments outside.'),
+  elc2: el('External carrier 2', 'US', 'US', 'NASA Goddard', '', '', 'Shelf for spare parts and experiments outside.'),
+  tranquility: el('Tranquility', 'US', 'IT', 'Thales Alenia Space, Turin', '6.7 × 4.5 m', '', 'Node 3. Life support, toilet and exercise machines.', 1),
+  cupola: el('Cupola', 'US', 'IT', 'Thales Alenia Space, Turin', '3 m wide, 1.5 m high', '1,880 kg', 'Seven windows facing Earth.', 1),
+  rassvet: el('Rassvet', 'RU', 'RU', 'Energia', '6 × 2.35 m', '', 'Russian storage module and docking port.', 1),
+  leonardo: el('Leonardo', 'US', 'IT', 'Thales Alenia Space, Turin', '6.6 × 4.6 m', '', 'A cargo module that flew on the Shuttle, then stayed for good as a store room.', 1),
+  elc4: el('External carrier 4', 'US', 'US', 'NASA Goddard', '', '', 'Shelf for spare parts and experiments outside.'),
+  elc3: el('External carrier 3', 'US', 'US', 'NASA Goddard', '', '', 'Shelf for spare parts and experiments outside.'),
+  ams: el('AMS-02', 'US', 'CH', 'CERN, Geneva', '', '', 'A cosmic ray detector put together at CERN by an international team.', 1),
+  beam: el('BEAM', 'US', 'US', 'Bigelow Aerospace, Las Vegas', '4.01 × 3.23 m expanded', '1,413 kg', 'A test of a soft module that is launched folded and then inflated.', 1),
+  ida2: el('Docking adapter 2', 'US', 'US', 'Boeing', '', '', 'Turns the old Shuttle port into one that Crew Dragon and Starliner can use.'),
+  ida3: el('Docking adapter 3', 'US', 'US', 'Boeing', '', '', 'The second port for Crew Dragon and Starliner.'),
+  bishop: el('Bishop airlock', 'US', 'US', 'Nanoracks, with Thales Alenia Space and Boeing', '1.8 × 2.0 m', '1,059 kg', 'A commercial airlock for equipment and small satellites.', 1),
+  irosa2b: el('Roll-out array 2B', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'A newer array that unrolls in front of an old wing.'),
+  irosa4b: el('Roll-out array 4B', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'A newer array that unrolls in front of an old wing.'),
+  nauka: el('Nauka', 'RU', 'RU', 'Khrunichev and Energia', '13.12 × 4.25 m', '20,357 kg', 'The main Russian laboratory.', 1),
+  era: el('European Robotic Arm', 'EU', 'NL', 'Airbus, Leiden', '11.3 m long', '', 'Works outside the Russian half. It rode up on Nauka.'),
+  prichal: el('Prichal', 'RU', 'RU', 'Energia', '4.9 × 3.3 m', '3,890 kg', 'A ball-shaped docking hub with six ports.', 1),
+  irosa3a: el('Roll-out array 3A', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'A newer array that unrolls in front of an old wing.'),
+  irosa4a: el('Roll-out array 4A', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'A newer array that unrolls in front of an old wing.'),
+  irosa1a: el('Roll-out array 1A', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'A newer array that unrolls in front of an old wing.'),
+  irosa1b: el('Roll-out array 1B', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'A newer array that unrolls in front of an old wing.'),
+  irosa2a: el('Roll-out array 2A', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'The seventh of eight roll-out arrays.'),
+  irosa3b: el('Roll-out array 3B', 'US', 'US', 'Boeing, Redwire and Spectrolab', 'about 18 × 6 m', '', 'The last of eight roll-out arrays.'),
+};
+export const CRAFT = {
+  shuttle: { name: 'Space Shuttle', built: 'US' }, soyuz: { name: 'Soyuz', built: 'RU' }, progress: { name: 'Progress', built: 'RU' },
+  dragon1: { name: 'Dragon', built: 'US' }, dragon2: { name: 'Dragon', built: 'US' }, cargo2: { name: 'Cargo Dragon', built: 'US' }, cygnus: { name: 'Cygnus', built: 'US' },
+};
+
+/* One entry per flight or move. craft: who brings it, at: port. add: [part, pose]. move: [part, from, to, start, end] in fractions of the step.
+   rigid: the parts arrive joined to the Shuttle. self: the part flies itself in. view: [centre x,y,z, radius, azimuth, elevation]. */
+const A = 38, P = -42;   // usual camera azimuth from starboard and from port, degrees from forward
+export const EVENTS = [
+  { date: '20 Nov 1998', by: 'Proton rocket', title: 'Zarya starts the station', self: 1, add: [['zarya']], view: [-17, 0, 0, 15, A, 16], text: 'A Russian Proton rocket puts the first piece in orbit. For two weeks it flies alone.' },
+  { date: '4 Dec 1998', by: 'STS-88, Endeavour', title: 'Unity joins Zarya', craft: 'shuttle', orb: 'Endeavour', at: 'unityFwd', rigid: 1, add: [['unity'], ['pma1'], ['pma2', 'pma2_unity']], view: [-10, -4, 0, 25, A, 14], text: 'Endeavour carries Unity upright in its bay and joins it to Zarya. East and west are now one spacecraft.' },
+  { date: '12 Jul 2000', by: 'Proton rocket', title: 'Zvezda makes it a home', self: 1, add: [['zvezda']], view: [-20, 0, 0, 21, 48, 18], text: 'The service module docks on 26 July and brings beds, a toilet, life support and engines.' },
+  { date: '11 Oct 2000', by: 'STS-92, Discovery', title: 'Z1 truss and a second port', craft: 'shuttle', orb: 'Discovery', at: 'unityFwd', add: [['z1'], ['pma3', 'pma3_nadir']], view: [-13, -3, 0, 28, A, 14], text: 'Z1 holds the gyroscopes and is the footing for the first big solar wings.' },
+  { date: '31 Oct 2000', by: 'Soyuz TM-31', title: 'The first crew moves in', craft: 'soyuz', at: 'zvezdaAft', stay: 1, view: [-24, 0, 0, 23, 118, 16], text: 'Bill Shepherd, Yuri Gidzenko and Sergei Krikalev dock on 2 November. People have lived here ever since.' },
+  { date: '30 Nov 2000', by: 'STS-97, Endeavour', title: 'The first big solar wings', craft: 'shuttle', orb: 'Endeavour', at: 'unityNadirPma', add: [['p6', 'p6_z1']], view: [-11, 6, 0, 38, A, 12], text: 'P6 stands on Z1 and unfolds two wings, 73 m from tip to tip.' },
+  { date: '7 Feb 2001', by: 'STS-98, Atlantis', title: 'Destiny, the US laboratory', craft: 'shuttle', orb: 'Atlantis', at: 'unityNadirPma', add: [['destiny']], win: [.4, .72], move: [['pma2', 'pma2_unity', 'pma2_z1', .28, .4], ['pma2', 'pma2_z1', 'pma2_destiny', .74, .86]], view: [-6, 2, 0, 30, A, 14], text: 'The crew first moves the forward adapter out of the way, fits Destiny, then puts the adapter back on its nose.' },
+  { date: '8 Mar 2001', by: 'STS-102, Discovery', title: 'The spare port moves aside', craft: 'shuttle', orb: 'Discovery', at: 'destinyFwd', move: [['pma3', 'pma3_nadir', 'pma3_port', .4, .72]], view: [-4, -2, 0, 30, P, 16], text: 'Adapter 3 shifts to Unity\u2019s side so that cargo modules can berth underneath.' },
+  { date: '19 Apr 2001', by: 'STS-100, Endeavour', title: 'Canadarm2', craft: 'shuttle', orb: 'Endeavour', at: 'destinyFwd', add: [['arm']], view: [0, 0, 0, 24, A, 18], text: 'Canada\u2019s 17.6 m arm unfolds itself from Destiny. It can walk end over end across the station.' },
+  { date: '12 Jul 2001', by: 'STS-104, Atlantis', title: 'Quest, a door for spacewalks', craft: 'shuttle', orb: 'Atlantis', at: 'destinyFwd', add: [['quest']], view: [-3, -1, 2, 26, 46, 16], text: 'Canadarm2\u2019s first big job is to lift the airlock onto Unity\u2019s starboard side.' },
+  { date: '14 Sep 2001', by: 'Soyuz-U rocket', title: 'Pirs', self: 1, add: [['pirs']], view: [-20, -3, 0, 24, 62, 4], text: 'A small Russian port and airlock docks under Zvezda on 17 September.' },
+  { date: '8 Apr 2002', by: 'STS-110, Atlantis', title: 'S0, the centre of the backbone', craft: 'shuttle', orb: 'Atlantis', at: 'destinyFwd', add: [['s0']], view: [0, 1, 0, 28, A, 22], text: 'The whole truss, and the solar wings at its ends, will grow outwards from this piece on top of Destiny.' },
+  { date: '5 Jun 2002', by: 'STS-111, Endeavour', title: 'The arm gets a cart', craft: 'shuttle', orb: 'Endeavour', at: 'destinyFwd', add: [['mbs']], view: [1, 1, 0, 25, A, 20], text: 'The mobile base rides on rails, so Canadarm2 can work anywhere along the truss.' },
+  { date: '7 Oct 2002', by: 'STS-112, Atlantis', title: 'S1 to starboard', craft: 'shuttle', orb: 'Atlantis', at: 'destinyFwd', add: [['s1']], view: [0, 1, 5, 32, 44, 22], text: 'The first side segment, with radiators that dump the station\u2019s heat into space.' },
+  { date: '24 Nov 2002', by: 'STS-113, Endeavour', title: 'P1 to port', craft: 'shuttle', orb: 'Endeavour', at: 'destinyFwd', add: [['p1']], view: [0, 1, -3, 34, P, 22], text: 'P1 balances S1. Ten weeks later Columbia is lost, and nothing big is added for almost four years.' },
+  { date: '9 Sep 2006', by: 'STS-115, Atlantis', title: 'Building starts again', craft: 'shuttle', orb: 'Atlantis', at: 'destinyFwd', add: [['p34']], view: [-3, 3, -14, 44, P, 24], text: 'P3/P4 adds the second pair of wings and a rotary joint that keeps them facing the Sun.' },
+  { date: '10 Dec 2006', by: 'STS-116, Discovery', title: 'P5 spacer', craft: 'shuttle', orb: 'Discovery', at: 'destinyFwd', add: [['p5']], view: [-3, 3, -18, 44, P, 24], text: 'A short piece that leaves room for the next set of wings.' },
+  { date: '8 Jun 2007', by: 'STS-117, Atlantis', title: 'Wings on the starboard side', craft: 'shuttle', orb: 'Atlantis', at: 'destinyFwd', add: [['s34']], view: [-3, 3, 8, 50, 46, 24], text: 'S3/S4 brings the third pair of wings.' },
+  { date: '8 Aug 2007', by: 'STS-118, Endeavour', title: 'S5 spacer', craft: 'shuttle', orb: 'Endeavour', at: 'destinyFwd', add: [['s5']], move: [['pma3', 'pma3_port', 'pma3_nadir', .86, .98]], view: [-3, 3, 10, 50, 46, 24], text: 'The matching spacer. Adapter 3 then moves back under Unity to clear a berth for Harmony.' },
+  { date: '23 Oct 2007', by: 'STS-120, Discovery', title: 'Harmony arrives and P6 moves', craft: 'shuttle', orb: 'Discovery', at: 'destinyFwd', add: [['harmony', 'harmony_unity']], win: [.32, .48], move: [['p6', 'p6_z1', 'p6', .5, .78], ['pma2', 'pma2_destiny', 'pma2_harmony', .88, .97], ['harmony', 'harmony_unity', 'harmony', .88, .97]], dur: 8, view: [-4, 4, -12, 52, P, 26], text: 'The P6 wings leave the top of the station for the port tip of the truss. Harmony waits on Unity, then moves to the front on 14 November.' },
+  { date: '7 Feb 2008', by: 'STS-122, Atlantis', title: 'Columbus, Europe\u2019s laboratory', craft: 'shuttle', orb: 'Atlantis', at: 'harmonyFwd', add: [['columbus']], view: [4, -2, 2, 27, 30, 18], text: 'Columbus berths on Harmony\u2019s starboard side.' },
+  { date: '11 Mar 2008', by: 'STS-123, Endeavour', title: 'First part of Kibo, and Dextre', craft: 'shuttle', orb: 'Endeavour', at: 'harmonyFwd', add: [['jlp', 'jlp_harmony'], ['dextre']], view: [4, 0, -2, 27, 12, 20], text: 'Kibo\u2019s store room parks on top of Harmony until its laboratory arrives.' },
+  { date: '31 May 2008', by: 'STS-124, Discovery', title: 'Kibo, Japan\u2019s laboratory', craft: 'shuttle', orb: 'Discovery', at: 'harmonyFwd', add: [['kibo']], move: [['jlp', 'jlp_harmony', 'jlp', .8, .94]], view: [4, -1, -5, 27, 12, 20], text: 'The largest lab on the station. Its store room moves across onto the roof.' },
+  { date: '15 Mar 2009', by: 'STS-119, Discovery', title: 'The backbone is complete', craft: 'shuttle', orb: 'Discovery', at: 'harmonyFwd', add: [['s6']], view: [-2, 3, 8, 58, 46, 26], text: 'S6 brings the eighth wing. The station now has its full width.' },
+  { date: '15 Jul 2009', by: 'STS-127, Endeavour', title: 'Kibo\u2019s outdoor platform', craft: 'shuttle', orb: 'Endeavour', at: 'harmonyFwd', add: [['jef']], move: [['pma3', 'pma3_nadir', 'pma3_port', .86, .98]], view: [4, -1, -7, 27, 12, 20], text: 'Experiments can now sit in open space and be handled by Kibo\u2019s own arm.' },
+  { date: '10 Nov 2009', by: 'Soyuz-U rocket', title: 'Poisk', self: 1, add: [['poisk']], view: [-22, 1, 0, 24, 70, 24], text: 'A twin of Pirs docks on top of Zvezda on 12 November.' },
+  { date: '16 Nov 2009', by: 'STS-129, Atlantis', title: 'Shelves for spare parts', craft: 'shuttle', orb: 'Atlantis', at: 'harmonyFwd', add: [['elc1'], ['elc2']], view: [0, 1, 0, 42, A, 22], text: 'Two external carriers hold big spares that only the Shuttle could bring.' },
+  { date: '8 Feb 2010', by: 'STS-130, Endeavour', title: 'Tranquility and the Cupola', craft: 'shuttle', orb: 'Endeavour', at: 'harmonyFwd', add: [['tranquility'], ['cupola', 'cupola']], move: [['pma3', 'pma3_port', 'pma3_zenith', .02, .16], ['pma3', 'pma3_zenith', 'pma3_n3', .84, .96]], view: [-3, -3, -3, 26, 202, 4], text: 'Node 3 holds the life support and gym. The Cupola gives the crew seven windows on Earth.' },
+  { date: '14 May 2010', by: 'STS-132, Atlantis', title: 'Rassvet', craft: 'shuttle', orb: 'Atlantis', at: 'harmonyFwd', add: [['rassvet']], view: [-6, -5, 0, 28, 138, 2], text: 'A Russian module delivered by an American Shuttle.' },
+  { date: '24 Feb 2011', by: 'STS-133, Discovery', title: 'Leonardo stays for good', craft: 'shuttle', orb: 'Discovery', at: 'harmonyFwd', add: [['leonardo', 'leonardo_unity'], ['elc4']], view: [-1, -3, 0, 30, 16, -6], text: 'The cargo module had flown up and down seven times. On Discovery\u2019s last flight it is left behind as a store room.' },
+  { date: '16 May 2011', by: 'STS-134, Endeavour', title: 'AMS-02 cosmic ray detector', craft: 'shuttle', orb: 'Endeavour', at: 'harmonyFwd', add: [['ams'], ['elc3']], view: [0, 2, 8, 34, 40, 28], text: 'Endeavour\u2019s last flight brings the detector and the final spares shelf.' },
+  { date: '8 Jul 2011', by: 'STS-135, Atlantis', title: 'The last Shuttle leaves', craft: 'shuttle', orb: 'Atlantis', at: 'harmonyFwd', view: [2, -4, 0, 42, 24, 12], text: 'Atlantis makes the 37th and last Shuttle visit.' },
+  { date: '22 May 2012', by: 'Dragon C2+', title: 'The first Dragon', craft: 'dragon1', at: 'harmonyNadir', grab: 1, view: [5, -4, 0, 23, 17, 2], text: 'The first private spacecraft to visit. It could not dock itself, so Canadarm2 catches it on 25 May and berths it.' },
+  { date: '27 May 2015', by: 'Canadarm2', title: 'Leonardo moves house', move: [['leonardo', 'leonardo_unity', 'leonardo', .2, .8]], view: [-4, -3, -3, 22, 208, -14], text: 'Shifting Leonardo to Tranquility frees a berth for cargo ships under Unity.' },
+  { date: '8 Apr 2016', by: 'Dragon CRS-8', title: 'BEAM, the inflatable room', craft: 'dragon1', at: 'harmonyNadir', grab: 1, add: [['beam']], view: [-5, -2, -3, 26, 204, 6], text: 'It travels folded in Dragon\u2019s trunk and is filled with air on 28 May.' },
+  { date: '18 Jul 2016', by: 'Dragon CRS-9', title: 'A new kind of docking port', craft: 'dragon1', at: 'harmonyNadir', grab: 1, add: [['ida2']], view: [8, -2, 0, 20, 17, 12], text: 'An adapter on the old Shuttle port lets new crew ships dock by themselves.' },
+  { date: '26 Mar 2017', by: 'Canadarm2', title: 'A second port for crew ships', move: [['pma3', 'pma3_n3', 'pma3_zenith', .15, .8]], view: [2, 1, -2, 24, 14, 26], text: 'Adapter 3 moves for the last time, to the top of Harmony.' },
+  { date: '2 Mar 2019', by: 'Dragon Demo-1', title: 'Crew Dragon docks itself', craft: 'dragon2', at: 'harmonyFwdIda', view: [10, 0, 0, 20, 28, 16], text: 'With no crew aboard, Dragon steers itself to the forward port on 3 March.' },
+  { date: '25 Jul 2019', by: 'Dragon CRS-18', title: 'The second new port', craft: 'dragon1', at: 'harmonyNadir', grab: 1, add: [['ida3']], view: [8, 1, 0, 20, 17, 18], text: 'Two Dragons can now be docked at the same time.' },
+  { date: '30 May 2020', by: 'Dragon Demo-2', title: 'Astronauts arrive by Dragon', craft: 'dragon2', at: 'harmonyFwdIda', view: [10, 0, 0, 20, 28, 16], text: 'Bob Behnken and Doug Hurley are the first crew launched from the United States since the last Shuttle.' },
+  { date: '6 Dec 2020', by: 'Dragon CRS-21', title: 'Bishop, a commercial airlock', craft: 'cargo2', at: 'harmonyZenithIda', add: [['bishop']], view: [-2, 0, -4, 26, 204, 14], text: 'Canadarm2 fits it to the end of Tranquility on 19 December.' },
+  { date: '3 Jun 2021', by: 'Dragon CRS-22', title: 'The first roll-out arrays', craft: 'cargo2', at: 'harmonyZenithIda', add: [['irosa2b', 'p6'], ['irosa4b', 'p6']], view: [-1, 3, -22, 46, P, 28], text: 'Smaller, stronger arrays unroll in front of the 20-year-old P6 wings.' },
+  { date: '21 Jul 2021', by: 'Proton rocket', title: 'Pirs leaves and Nauka docks', self: 1, add: [['nauka'], ['era', 'nauka']], drop: ['pirs', .02, .2], selfAt: [.2, .8], view: [-19, -7, 0, 27, 132, 2], text: 'A Progress ship drags Pirs away on 26 July. Three days later Russia\u2019s big laboratory takes its place, with a European robot arm.' },
+  { date: '24 Nov 2021', by: 'Soyuz-2.1b rocket', title: 'Prichal', self: 1, add: [['prichal']], view: [-20, -9, 0, 24, 132, 0], text: 'A round hub docks under Nauka on 26 November. It is the newest module on the station.' },
+  { date: '26 Nov 2022', by: 'Dragon CRS-26', title: 'Two more roll-out arrays', craft: 'cargo2', at: 'harmonyZenithIda', add: [['irosa3a', 's34'], ['irosa4a', 'p34']], view: [-2, 3, 0, 56, 40, 28], text: 'Arrays 3A and 4A go on in December.' },
+  { date: '5 Jun 2023', by: 'Dragon CRS-28', title: 'Arrays five and six', craft: 'cargo2', at: 'harmonyZenithIda', add: [['irosa1a', 's34'], ['irosa1b', 's6']], view: [-2, 3, 14, 50, 46, 28], text: 'Arrays 1A and 1B go on the starboard side.' },
+  { date: '13 Oct 2026', by: 'Dragon CRS-35', title: 'The last two arrays', craft: 'cargo2', at: 'harmonyZenithIda', add: [['irosa2a', 'p34'], ['irosa3b', 's6']], view: [-2, 3, 0, 58, 40, 28], text: 'Spacewalks on 29 October and 5 November finish the power upgrade: eight roll-out arrays in all.' },
+  { date: '21 Dec 2026', by: 'Crew-13 Dragon', title: 'The station today', today: 1, dur: 9, view: [-4, -1, 0, 65, 36, 22], text: 'Six ships are attached: Crew-13 Dragon, Cygnus XL, Soyuz MS-29 and three Progress. On 21 December Dragon hopped from the front port to the top one.' },
+];
+/* Craft attached in the last step, with their ports. The Crew-13 Dragon is animated from port to port. */
+export const TODAY = [['soyuz', 'prichal', 'Soyuz MS-29'], ['progress', 'zvezdaAft', 'Progress 95'], ['progress', 'poisk', 'Progress 96'], ['progress', 'rassvet', 'Progress 97'], ['cygnus', 'unityNadir', 'Cygnus XL'], ['dragon2', 'harmonyZenithIda', 'Crew-13 Dragon']];
+
+let t = 0;
+EVENTS.forEach((e, i) => { e.i = i; e.year = +e.date.slice(-4); e.dur = e.dur || (e.craft === 'shuttle' && e.add ? 6.5 : 5); e.t0 = t; t += e.dur; e.add = (e.add || []).map(([id, pose]) => [id, pose || id]); e.move = e.move || []; });
+export const TOTAL = t;
+export const YEARS = Array.from({ length: 29 }, (_, k) => 1998 + k);
+export const QUIET = {
+  1999: 'No new parts. Shuttle Discovery (STS-96) visits in May with supplies while Zvezda waits for its rocket.',
+  2003: 'Columbia is lost on 1 February and the Shuttle fleet is grounded. Crews of two keep the station running with Soyuz and Progress.',
+  2004: 'No new parts. The Shuttle is still grounded.',
+  2005: 'Shuttle flights restart in July with Discovery (STS-114). It brings supplies and tests repairs, but no new module.',
+  2013: 'No large parts. The station is in full use as a laboratory.', 2014: 'No large parts. The station is in full use as a laboratory.',
+  2018: 'No large parts. The station is in full use as a laboratory.', 2024: 'No large parts. Crew Dragon and Soyuz keep changing the crews.', 2025: 'No large parts. In November the station marks 25 years of people living aboard.',
+};
+
+/* Docking close-ups. state: which step the station is shown after. */
+export const DOCKS = [
+  { id: 'shuttle', craft: 'shuttle', orb: 'Atlantis', name: 'Space Shuttle', sub: 'STS-135, July 2011', after: 30, at: 'harmonyFwd', view: [9, -7, 0, 31, 150, -3], facts: [['Port', 'Harmony, forward'], ['Flown by', 'Commander, by hand'], ['Visits', '37, from 1998 to 2011'], ['Length', '37 m']],
+    steps: [['Backflip', 'About 180 m below, the Shuttle turns end over end so the crew can photograph its heat shield.'], ['Line up', 'It swings round to the front of the station with its cargo bay facing the port.'], ['Close in', 'The commander flies the last metres by hand, slower than walking pace.'], ['Docked', 'Hooks close, the seal is checked and the hatches open.']] },
+  { id: 'dragon1', craft: 'dragon1', name: 'Cargo Dragon, first type', sub: 'Dragon C2+, May 2012', after: 31, at: 'harmonyNadir', grab: 1, view: [6, -6, 0, 18, 18, -2], facts: [['Port', 'Harmony, underside'], ['Flown by', 'Itself, then Canadarm2'], ['First berthing', '25 May 2012'], ['Method', 'Berthing, not docking']],
+    steps: [['Approach', 'Dragon climbs from below and holds still about 10 m away.'], ['Capture', 'An astronaut steers Canadarm2 onto a pin on its side.'], ['Berth', 'The arm carries Dragon to the port.'], ['Attached', 'Sixteen bolts pull the two rings together.']] },
+  { id: 'dragon2', craft: 'dragon2', name: 'Crew Dragon', sub: 'Demo-2, May 2020', after: 38, at: 'harmonyFwdIda', view: [12, 0, 0, 15, 30, 16], facts: [['Port', 'Harmony, forward'], ['Flown by', 'Itself, crew can take over'], ['First crew', '31 May 2020'], ['Seats used', 'Four on NASA crew flights']],
+    steps: [['Approach', 'The nose cone is open and small thrusters steer it onto the port\u2019s centre line.'], ['Line up', 'It stops at set points while the crew and ground check every system.'], ['Contact', 'A soft ring touches first and takes up the last movement.'], ['Docked', 'Twelve hooks close to make an airtight seal.']] },
+  { id: 'soyuz', craft: 'soyuz', name: 'Soyuz', sub: 'Soyuz MS-29, July 2026', after: 45, at: 'prichal', view: [-22, -19, 0, 18, 132, -2], facts: [['Port', 'Prichal, underside'], ['Flown by', 'Itself, with the Kurs radar'], ['First crew', '2 November 2000'], ['Seats', 'Three']],
+    steps: [['Approach', 'The Kurs radar system guides Soyuz up from below.'], ['Line up', 'It rolls to match the port.'], ['Contact', 'A probe on its nose slides into a cone on the station.'], ['Docked', 'The probe pulls back and hooks close.']] },
+  { id: 'cygnus', craft: 'cygnus', name: 'Cygnus XL', sub: 'NG-25, December 2026', after: 46, at: 'unityNadir', grab: 1, view: [-3, -7, 0, 19, 130, -6], facts: [['Port', 'Unity, underside'], ['Flown by', 'Itself, then Canadarm2'], ['Arrived', '1 December 2026'], ['Method', 'Berthing, not docking']],
+    steps: [['Approach', 'Cygnus climbs from below and holds still near the station.'], ['Capture', 'Canadarm2 takes hold of it.'], ['Berth', 'The arm carries it to Unity.'], ['Attached', 'Bolts lock it in place for a stay of several months.']] },
+];
+
+export const SOURCES = [
+  ['NASA, International Space Station assembly elements', 'https://www.nasa.gov/?p=198233'],
+  ['NASA, Station visiting vehicles', 'https://www.nasa.gov/international-space-station/space-station-visiting-vehicles/'],
+  ['NASA blog, Dragon switches ports, 21 December 2026', 'https://www.nasa.gov/blogs/spacestation/2026/12/21/dragon-spacecraft-undocks-from-station-to-switch-ports/'],
+  ['NASA Reference Guide to the ISS, Elements (copy at the National Space Society)', 'https://nss.org/wp-content/uploads/2017/07/ISS-International-Space-Station-03-Elements.pdf'],
+  ['Spacefacts, ISS assembly flights', 'https://spacefacts.de/english/e_iss_assembly.htm'],
+  ['Wikipedia, Integrated Truss Structure', 'https://en.wikipedia.org/wiki/Integrated_Truss_Structure'],
+  ['Wikipedia, Pressurized Mating Adapter', 'https://en.wikipedia.org/wiki/Pressurized_Mating_Adapter'],
+  ['Wikipedia, Roll Out Solar Array', 'https://en.wikipedia.org/wiki/Roll_Out_Solar_Array'],
+  ['Wikipedia, human spaceflights to the ISS', 'https://en.wikipedia.org/wiki/List_of_human_spaceflights_to_the_International_Space_Station'],
+  ['Space.com, final roll-out array installed', 'https://www.space.com/space-exploration/international-space-station/we-got-it-done-spacewalking-astronauts-finish-installing-next-gen-iss-solar-arrays'],
+];
