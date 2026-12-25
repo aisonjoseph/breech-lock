@@ -1,0 +1,22 @@
+/* The Facts view. at: which step of the assembly the station is shown after (47 = today). glow: parts that light up. */
+const F = (group, tag, title, text, big, glow, view, at = 47) => ({ group, tag, title, text, big, glow, view, at });
+const M = 'Milestones', Q = 'Facts';
+export const FACTS = [
+  F(M, '20 November 1998', 'The first piece', 'Zarya goes up on a Proton rocket. It has been circling Earth ever since, and every other part hangs on to it.', ['28', 'years in orbit'], ['zarya'], [-17, 0, 0, 13, 38, 16], 0),
+  F(M, '2 November 2000', 'The lights have never gone out', 'Bill Shepherd, Yuri Gidzenko and Sergei Krikalev move in. There has been at least one crew in space every day since then.', ['26', 'years lived in without a break'], ['zvezda', 'zarya', 'unity'], [-16, 0, 0, 22, 60, 16], 4),
+  F(M, '10 March 2001', 'Longest American spacewalk', 'Jim Voss and Susan Helms spend a whole working day outside while adapter 3 is moved.', ['8:56', 'hours and minutes outside'], ['pma3'], [-4, 0, -2, 20, -60, 14], 7),
+  F(M, '28 April 2001', 'The first paying visitor', 'American businessman Dennis Tito flies to the station on a Soyuz as the first space tourist.', ['1st', 'tourist in space'], ['zvezda'], [-18, 0, 0, 21, 60, 16], 8),
+  F(M, '18 October 2019', 'Two women, one spacewalk', 'Christina Koch and Jessica Meir go out together to replace a broken battery charger.', ['1st', 'spacewalk by women only'], ['p6'], [-1, 5, -40, 24, -50, 24]),
+  F(M, '31 May 2020', 'A company brings the crew', 'Bob Behnken and Doug Hurley dock in a SpaceX Dragon, the first commercial ship to carry astronauts here.', ['9', 'years since the last launch from US soil'], ['ida2', 'pma2'], [12, 0, 0, 13, 28, 14], 39),
+  F(M, '27 September 2023', 'A year and a bit', 'Frank Rubio lands after the longest single flight by an American. His ride home had sprung a leak, so six months became twelve.', ['371', 'days in one flight'], ['rassvet'], [-14, -4, 0, 18, 132, 2], 45),
+  F(M, '5 November 2026', 'Fully re-powered', 'Spacewalkers finish fitting the last of eight roll-out arrays in front of the old wings.', ['8', 'new roll-out arrays'], ['irosa2b', 'irosa4b', 'irosa3a', 'irosa4a', 'irosa1a', 'irosa1b', 'irosa2a', 'irosa3b'], [-2, 3, 0, 56, 60, 32]),
+  F(Q, 'Size', 'As long as a football field', 'The truss alone is 94 m. The rooms inside add up to 67 m end to end.', ['109', 'metres from tip to tip'], ['s0', 's1', 'p1', 's34', 'p34', 's5', 'p5', 's6', 'p6'], [-2, 0, 0, 54, 14, 20]),
+  F(Q, 'Power', 'An acre of solar cells', 'The big wings turn to follow the Sun and make 75 to 90 kilowatts.', ['262,400', 'solar cells'], ['p6', 'p34', 's34', 's6'], [-2, 4, 0, 56, 70, 42]),
+  F(Q, 'Water', 'Yesterday’s coffee is tomorrow’s coffee', 'Sweat, breath and urine are cleaned and drunk again. The station reached this goal in 2023.', ['98%', 'of the water is used again'], ['tranquility'], [-6, 0, -5, 16, 204, 4]),
+  F(Q, 'View', 'The best window there is', 'The Cupola has seven windows facing Earth. Crews have taken more than 3.5 million pictures of the planet.', ['16', 'sunrises every day'], ['cupola'], [-6.6, -2.6, -7.3, 8, 210, -8]),
+  F(Q, 'Body', 'Bones go soft', 'Without weight, bones can lose 1 to 2% each month. That is why there is a treadmill, a bike and a weights machine.', ['1–2%', 'of bone lost each month without exercise'], ['tranquility', 'zvezda'], [-14, 0, -3, 24, 206, 8]),
+  F(Q, 'Repairs', 'Hundreds of trips outside', 'Building and mending the station has taken 286 spacewalks up to December 2026. Many start here, in the Quest airlock.', ['286', 'spacewalks'], ['quest'], [-5, 0, 5, 14, 60, 10]),
+  F(Q, 'Visitors', 'People from 26 countries', '174 came from the United States, 66 from Russia, 11 from Japan and 10 from Canada, counted to October 2026.', ['298', 'people have been aboard'], ['unity', 'harmony', 'destiny', 'columbus', 'kibo'], [0, 0, 0, 25, 24, 18]),
+  F(Q, 'Science', 'A laboratory that floats', 'Researchers from more than 108 countries have sent experiments. Some sit outside on shelves in open space.', ['3,000', 'experiments, or nearly'], ['destiny', 'columbus', 'kibo', 'jef', 'nauka'], [2, -1, -3, 30, 24, 14]),
+  F(Q, 'The end', 'One last trip down', 'The plan is to use the station until the end of 2030. After that a specially built SpaceX ship will steer it down into the ocean.', ['2030', 'planned last year of work'], [], [-4, -1, 0, 62, 36, 22]),
+];

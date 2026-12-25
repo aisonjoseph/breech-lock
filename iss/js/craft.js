@@ -64,6 +64,7 @@ export function materials() {
     ruWing: std({ color: '#ffffff', map: ruA, metalness: .45, roughness: .32, emissive: '#101a3c', emissiveIntensity: .5, side: THREE.DoubleSide }),
     beam: std({ color: '#eceae4', map: quil, bumpMap: quil, bumpScale: 3, metalness: 0, roughness: .85 }),
     orange: std({ color: '#e0642e', metalness: .1, roughness: .6 }),
+    skin: std({ color: '#c08a68', roughness: .7 }), blue: std({ color: '#2f6bb3', roughness: .75 }), khaki: std({ color: '#8f8672', roughness: .85 }), rack: std({ color: '#cfd4d6', map: pan, roughness: .7 }), lamp: std({ color: '#ffffff', emissive: '#fff4dc', emissiveIntensity: 1.6 }), sand: std({ color: '#8d8b80', roughness: .95 }), soot: std({ color: '#8b8580', roughness: .85 }), canopy: std({ color: '#ffffff', roughness: .8, side: THREE.DoubleSide }), canopyO: std({ color: '#ff6b2e', roughness: .8, side: THREE.DoubleSide }),
     light: wingL,
   };
   for (const [k, m] of Object.entries(M)) if (m.isMaterial) m.name = k;
@@ -93,7 +94,7 @@ function merge(list) {
   r.setAttribute('position', new THREE.BufferAttribute(p, 3)); r.setAttribute('normal', new THREE.BufferAttribute(m, 3)); r.setAttribute('uv', new THREE.BufferAttribute(u, 2));
   return r;
 }
-class Kit {
+export class Kit {
   constructor() { this.by = {}; this.g = new THREE.Group(); this.m = new THREE.Matrix4(); }
   add(mat, geo, m) { if (m) geo.applyMatrix4(m); geo.applyMatrix4(this.m); (this.by[mat] ||= []).push(geo); return this; }
   /** lathe: [radius, y] pairs, with panel-sized texture coordinates */
@@ -298,11 +299,11 @@ export function buildPart(id) {
 }
 
 /* ---------- Canadarm2: two booms that reach from a base to a target ---------- */
-class Arm {
-  constructor(g) {
-    this.g = g;
+export class Arm {
+  constructor(g, { L = 7.3, r = 1 } = {}) {
+    this.g = g; this.L = L;
     const mk = (f) => { const k = new Kit(); f(k); const o = new THREE.Group(); k.done(o); g.add(o); return o; };
-    const boom = (k) => { k.cyl('white', .19, .19, 1, 0, .5, 0, 'y', 16); };
+    const boom = (k) => { k.cyl('white', .19 * r, .19 * r, 1, 0, .5, 0, 'y', 16); if (r > 1) for (const y of [.12, .88]) k.cyl('dark', .2 * r, .2 * r, .02, 0, y, 0, 'y', 16); };
     this.a = mk(boom); this.b = mk(boom);
     const joint = () => mk((k) => { k.ball('white', .36); k.cyl('metal', .24, .24, .9, 0, 0, 0, 'z'); });
     this.j = [joint(), joint(), joint()];
@@ -311,7 +312,7 @@ class Arm {
   }
   /** base and tip with their outward normals; bend chooses which way the elbow points */
   set(base, bn, tip, tn, bend) {
-    const Y = V(0, 1, 0), L = 7.3, S = base.clone().addScaledVector(bn, 1), E = tip.clone().addScaledVector(tn, 1), d = E.clone().sub(S); let D = d.length();
+    const Y = V(0, 1, 0), L = this.L, S = base.clone().addScaledVector(bn, 1), E = tip.clone().addScaledVector(tn, 1), d = E.clone().sub(S); let D = d.length();
     if (D > 2 * L - .05) { E.copy(S).addScaledVector(d.normalize(), 2 * L - .05); D = 2 * L - .05; d.copy(E).sub(S); }
     const dir = d.clone().normalize(), h = Math.sqrt(Math.max(0, L * L - D * D / 4)), up = bend.clone().addScaledVector(dir, -bend.dot(dir)).normalize(), K = S.clone().addScaledVector(dir, D / 2).addScaledVector(up, h);
     const put = (o, p, q, len) => { const v = q.clone().sub(p); o.position.copy(p); o.quaternion.setFromUnitVectors(Y, v.clone().normalize()); if (len) o.scale.y = v.length(); };
@@ -363,7 +364,6 @@ const craft = {
     k.add('white', slab([[-15.8, 2.4], [-20.6, 9.1], [-23.4, 9.1], [-22, 2.4]], .4)); k.rod('black', [-15.8, 2.4, 0], [-20.7, 9.1, 0], .26, 8); k.box('black', 2.4, .22, 5, -23, -2.1, 0);
     // docking system in the front of the bay
     k.cyl('white', 1, 1, 2.4, 0, .4, 0); k.cyl('metal', .8, .72, 1.8, 0, 2.6, 0); for (const z of [-1, 1]) k.rod('metal', [0, 0, z * 2.3], [0, 1.6, z * .9], .08);
-    k.rod('white', [1.5, .7, -2.1], [-12, .7, -2.1], .17, 8); k.ball('metal', .24, -5, .7, -2.1);      // the Shuttle's own arm, stowed
   },
   soyuz(k) { soyuzBody(k, 'ruDark'); },
   progress(k) { soyuzBody(k, 'ru'); },
